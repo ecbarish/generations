@@ -1459,6 +1459,13 @@ document.querySelector('#run').onclick = async () => {
         tap(L().arrows.left);
         check('The left arrow still walks back after a swipe', LR.camera.area === 1);
         settle(1);
+        const lane = { x: LR.camera.x + L().U * .19, y: L().arrows.y + L().U * .16 };
+        const laneArea = LR.camera.area, laneFree = !LR.ranchTarget(lane);
+        drag(lane, { x: lane.x + L().U * .5, y: lane.y }, 8);
+        const toy = L().bowl;
+        drag(toy, { x: toy.x + L().U * .5, y: toy.y }, 8);
+        check('A swipe that starts in the arrow lane or on the bowl does not steal that tap', laneFree && LR.camera.area === laneArea);
+        settle(1);
         const left = flick(-.45, .02);
         check('A long sideways swipe looks one place to the left', !!left && left.area === 0 && left.tones === 0);
         settle(0);

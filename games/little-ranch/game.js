@@ -1774,6 +1774,14 @@
     const dir = g.dx > 0 ? 1 : -1, next = cam.area + dir;
     return next < 0 || next > 3 ? 0 : dir;
   }
+  function inArrowLane(p) {
+    if (!L.arrows) return false;
+    const sx = p.x - cam.x, ay = L.arrows.y;
+    if (Math.abs(p.y - ay) > L.U * .175) return false;
+    if (L.arrows.left && sx <= L.U * .2) return true;
+    if (L.arrows.right && sx >= W - L.U * .2) return true;
+    return false;
+  }
   const onDown = e => {
     e.preventDefault(); audio(); if (st.place === 'ranch' && camGliding()) { glideTap = { id: e.pointerId }; try { cv.setPointerCapture(e.pointerId); } catch (err) {} return; } const p = at(e), s = st.sponge; st.idleAt = st.t;
     // LR9: the shed and the sign act when the finger lifts (like the grown-up panel, LR15); a drag over the outline paints
@@ -1811,7 +1819,7 @@
     if (pick === 'basket') return hatTap();
     if (/^puddle/.test(pick)) return puddleTap(+pick.slice(6));
     if (pick === 'ball') return kickBall();
-    if (!pick && st.place === 'ranch' && e.type === 'pointerdown') {
+    if (!pick && st.place === 'ranch' && e.type === 'pointerdown' && !inArrowLane(p)) {
       swipe = { id: e.pointerId, x: p.x, y: p.y, dx: 0, dy: 0 };
       try { cv.setPointerCapture(e.pointerId); } catch (err) {}
       return;

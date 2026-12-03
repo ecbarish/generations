@@ -102,8 +102,17 @@
     };
   }
   function idOf(e) { const t = e.changedTouches && e.changedTouches[0]; return t ? t.identifier : e.pointerId; }
+  function inArrowLane(p) {
+    const lay = LR.layout, U = lay.U, arrows = lay.arrows;
+    if (!arrows) return false;
+    const sx = p.x - LR.camera.x;
+    if (Math.abs(p.y - arrows.y) > U * .175) return false;
+    if (arrows.left && sx <= U * .2) return true;
+    if (arrows.right && sx >= cv.width - U * .2) return true;
+    return false;
+  }
   function hit(p) {
-    if (!p || LR.state.place !== 'ranch' || LR.ranchTarget(p)) return null;
+    if (!p || LR.state.place !== 'ranch' || inArrowLane(p) || LR.ranchTarget(p)) return null;
     for (let i = 0; i < LIFE.length; i++) {
       const row = LIFE[i];
       if (row.area !== LR.camera.area || !row.spot) continue;
