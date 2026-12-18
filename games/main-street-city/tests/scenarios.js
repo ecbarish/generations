@@ -1,0 +1,73 @@
+function wait(ms){elapse(ms);tick()}
+function near(a,b){assert(Math.abs(a-b)<1e-6*Math.max(1,Math.abs(b)),a+' != '+b)}
+assert(!saveHeld);
+work(0);work(1);work(2);
+assert.equal(S.cash,30);
+transact('hire',0);
+assert.equal(S.cash,35);
+wait(5000);
+for(let k=0;k<5;k++){work(1);work(2)}
+transact('hire',1);
+wait(8000);
+for(let k=0;k<8;k++)work(2);
+transact('hire',2);
+near(idle(),9.3);
+board();accept(0);wait(43000);
+assert.equal(S.stars,1);study(0);
+board();accept(1);wait(76000);
+assert(!S.order);assert.equal(S.won,1);
+const old=JSON.parse(JSON.stringify(S));
+delete old.city;
+for(const b of old.biz)for(const k of Object.keys(department()))delete b[k];
+let restored=read(JSON.stringify(old));
+assert.equal(restored.biz[0].people[2].length,1);
+assert.equal(restored.cash,S.cash);
+assert.equal(restored.tech[0],1);
+assert.throws(()=>read('{"biz":[]}'));
+S.cash=1e10;
+const original=calc(0).rates[0];
+developStaff(0,0,0,true);assert.equal(cur().people[0][0].grade,0);
+developStaff(0,0,0,false);developStaff(0,0,0,true);
+assert(calc(0).rates[0]>original);
+changePay(0,2);assert(wageRate(cur())>.13);
+for(let i=0;i<7;i++){
+  selectShop(i);S.cash=1e14;if(i)transact('open');
+  for(let j=0;j<3;j++){
+    transact('hire',j);transact('gear',j);transact('mode',j);
+    assert(calc(i).profit>=0);
+  }
+  transact('boss',i%3);transact('pulse');transact('location');transact('evolve');transact('auto');transact('market');
+  for(let j=0;j<4;j++)change(j);
+  board();accept(0);wait(120000);assert(!S.order);assert(cur().manager);
+  for(let j=0;j<6;j++){cityView(j);cityLive();closeDlg()}
+  assert.equal(cur().locations,2);
+  compete(i,false);compete(i,true);assert(biz(i).wonRival);assert.equal(biz(i).locations,3);
+}
+S.reserve=S.cash;
+let c=S.cash;reinvest();assert.equal(S.cash,c);S.reserve=0;
+reinvest();assert(S.cash<c);
+S.biz.forEach(b=>{b.auto=false;b.stock=[0,0]});
+parcel(0,'buy');parcel(0,'rent');parcel(0,'upgrade');near(rental(),2.2);
+parcel(1,'buy');parcel(1,'supply');near(supply(2),1.18);parcel(1,'upgrade');near(supply(3),1.27);
+parcel(1,'sell');near(supply(2),1);
+drawCash(3e7);luxuries.forEach((_,j)=>buyAsset(j));near(rental(),4.4);
+trade(0,10);trade(1,100);trade(2,1);assert(dividends()>0);
+trade(2,-10);assert.equal(S.city.shares[2],1);
+trade(2,-1);assert.equal(S.city.shares[2],0);
+let prev=sharePrice(1);wait(60000);assert.notEqual(sharePrice(1),prev);
+let value=calc(0).price;listCompany();near(calc(0).price,.85*value);
+let start=S.cash,base=idle(Infinity);
+wait(36e6);near(S.cash-start,base*28800);
+for(let k=0;k<4;k++){
+  startProject();assert(S.project);wait(1200000);
+  assert.equal(S.built,k+1);assert.equal(S.project,null);
+  assert.equal(read(JSON.stringify(S)).built,k+1);
+}
+let modern=read(JSON.stringify(S));assert(modern.city.listed);
+modern.city.land[0][0]=-1;assert.throws(()=>read(JSON.stringify(modern)));
+hq();milestones();menu();reserve();
+let wallet=S.city.wallet;sellAll();
+assert.equal(owned(),1);assert(S.prestige>0);assert.equal(S.tech[0],1);
+assert.equal(S.city.wallet,wallet);assert.equal(S.city.assets.length,5);
+assert.equal(rental(),0);assert.equal(portfolioValue(),0);assert(!S.city.listed);
+save();assert(!saveHeld);assert(localStorage.getItem(key));
