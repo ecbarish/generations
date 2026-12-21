@@ -1,6 +1,6 @@
 # Main Street • Empire Edition
 
-CITY-01 · v0.3.0 · [Draft #687](https://github.com/ecbarish/generations/pull/687)
+CITY-01 · v0.3.1 · [Merged #687](https://github.com/ecbarish/generations/pull/687)
 
 This is the standalone coffee-cart simulator from Evan's City Edition game. It is separate from the Hearthwick design and has no launcher entry. Open index.html from this folder in the checkout. No build, login or network connection is required. Use a regular browser for automatic local saves. To move a game, export from ☰ and import the JSON on the other device.
 
@@ -16,7 +16,7 @@ Supply facilities deliver a margin bonus to named companies. Rivals move through
 
 ## Working on this branch
 
-Until #687 lands, branch from codex/main-street-city and target that branch with small follow-up PRs. Read the root AGENTS.md and check [coordination #373](https://github.com/ecbarish/generations/issues/373) and the live PR before claiming. Do not overwrite another agent's branch. Keep launcher, service worker, other games, and shared engine unchanged. Generations Reviewer handles merging.
+#687 is on main. Branch from main for later work. Read the root AGENTS.md and check [coordination #373](https://github.com/ecbarish/generations/issues/373) and the live PR before claiming. Do not overwrite another agent's branch. Keep launcher, service worker, other games, and shared engine unchanged. Generations Reviewer handles merging.
 
 | Area | Source |
 | --- | --- |
@@ -56,3 +56,7 @@ This creates disposable profiles and PNGs at 390 and 1440 pixels. Inspect the sc
 | CITY-ART | js/street.js and a new tests/art-check.cjs | Distinct silhouettes for seven industries at four tiers. Keep IDs, staffing cues and reduced motion. Capture before and after. |
 
 Follow-up design options include finite shipments with a buffer, rival bids for contracts, and events for individual employees. Coordinate before changing shared state or formulas.
+
+## Changelog
+
+- v0.3.1 (2026-12-21, CITY-01, PR #687, with CITY-POLISH PR #690): Main Street • Empire Edition is the first merged build on main. You start at the coffee cart and grow seven companies. City Hall lets you visit shops, set pay, train staff, develop land, route supplies, compete for customers, buy rivals, invest, issue shares and spend personal income. Personal assets survive an empire sale. Pull request 690 gives each firm its own building through four growth tiers, keeps buttons at least 44 pixels tall, and sets the supply bonus to 5% plus 2.5% per upgrade, so rent is the better first parcel while only the coffee cart is open and supply is the better use once Pizza Shop is staffed. The game stays outside the launcher. New saves use `mainstreet-empire-3`. Previous `mainstreet-city-2` and `mainstreet-empire-v1` saves are read on first load when available.
