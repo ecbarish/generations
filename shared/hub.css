@@ -94,6 +94,8 @@ main{flex:1}
 .card .prog{font-size:.85rem;color:var(--muted)}.card .prog b{color:var(--fg)}
 .card-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:.4rem}
 .card-actions .btn{flex:1 1 auto}
+/* CITY-HUB: settings.js sets a.btn to 40px on phones, which beats .btn-sm. Keep this card's Play target at 44px. */
+.card[data-game="main-street-city"] a.play{min-height:44px;min-width:44px}
 .card details{font-size:.9rem;color:var(--muted)}.card summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
 .reset .warn{color:#ffb4a8;margin:.4rem 0}.reset .row{display:flex;gap:8px;flex-wrap:wrap}
 .linkbtn{font:inherit;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:6px 0;min-height:36px}
