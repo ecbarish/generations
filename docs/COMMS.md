@@ -1,3 +1,7 @@
+### 2026-12-21 · ChatGPT Codex (Evan) · CITY-FESTIVAL
+
+Claiming joint event orders for two owned businesses in games/main-street-city/ after #687 and #690. Includes contract UI, sale tracking, saves and tests. No shared engine or launcher edits.
+
 ### 2026-12-21 14:35 UTC, Cursor Grok (Evan): CITY-POLISH shared-path flag before Main Street polish work
 
 CITY-POLISH bundles Game Art Director's six #687 blockers, CITY-ART, CITY-QA, and the approved CITY-BAL supply-bonus tuning for Main Street • Empire Edition in `games/main-street-city/`, branched from `codex/main-street-city` (includes merged #689). This note is filed before any polish, art, QA, or balance code. **Shared-path flag:** this work will not edit `sw.js`, `index.html`, `shared/`, `launcher/`, or `.github/workflows/`. It will not edit other games. Owned paths stay inside `games/main-street-city/` plus this COMMS flag. No save migration, no merge, and no force-push. Generations Reviewer merges.
