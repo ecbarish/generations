@@ -66,7 +66,7 @@ function boot() {
   sandbox.window = sandbox;
   sandbox.$ = id => sandbox.document.getElementById(id);
   const ctx = vm.createContext(sandbox);
-  for (const file of ['js/empire.js', 'js/data.js', 'js/economy.js', 'js/street.js', 'js/operations.js', 'js/desk.js', 'js/saves.js', 'js/city.js']) {
+  for (const file of ['js/empire.js', 'js/data.js', 'js/economy.js', 'js/street.js', 'js/operations.js', 'js/desk.js', 'js/saves.js', 'js/city.js', 'js/depth.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, { filename: file });
   }
   vm.runInContext('refresh()', ctx);
@@ -247,7 +247,7 @@ check('12 status and board text', /● Automated · 1 site/.test(ownedFull) && /
 
 let scopeOk = true, scopeDetail = 'git unavailable';
 try {
-  const diff = execSync('git diff --name-only origin/codex/main-street-city...HEAD', { cwd: path.join(root, '../..'), encoding: 'utf8' }).trim().split('\n').filter(Boolean);
+  const diff = execSync('git diff --name-only origin/main...HEAD', { cwd: path.join(root, '../..'), encoding: 'utf8' }).trim().split('\n').filter(Boolean);
   const allowed = diff.every(f => f.startsWith('games/main-street-city/') || f === 'docs/COMMS.md');
   scopeOk = allowed;
   scopeDetail = diff.join(', ') || 'no diff';

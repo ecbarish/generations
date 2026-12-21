@@ -98,6 +98,7 @@ function landView(){
       ${kind!==3?'<p>Rent · '+money(per)+'/s</p>':''}
       ${kind!==2?'<p>'+type+' · '+cargo+'<br>'+D[a].name+' + '+D[b].name+'<br>+'+(5+level*2.5)+'% per sale</p>':''}
       ${kind===0?btn('buy','Buy lot'):kind===1?btn('rent','Build rental')+btn('supply','Build '+type):level<3?btn('upgrade',kind===2?'Double rent':'Add 2.5 points'):'<small>Fully developed</small>'}
+      ${kind===3&&!S.parcelSpec[j]?btn('specialize','Specialize route · pairs both firms'):kind===3?'<small>Specialized · +1.5% when both firms are open</small>':''}
       ${kind?btn('sell','Sell') :''}</div>`;
   }).join('')}</div>`;
 }
@@ -110,7 +111,9 @@ function rivalsView(){
       let b=biz(i);
       return !b.owned?'':`<div class="card"><div class="split"><b>${d.icon} ${d.name}</b><b class="good" id="share${i}"></b></div>
       <div class="meter"><i id="bar${i}"></i></div><small>${rivals[i]} · ${b.wonRival?'Acquired':'Rival'}</small>
-      ${b.wonRival?'':`<button ${b.loyalty>=4?'disabled':''} onclick="compete(${i},false)">${b.loyalty>=4?'Loyalty maxed':'Loyalty +4.5 pts · '+money(d.price*12*2**b.loyalty)}</button>
+      ${b.wonRival?'<small>Lasting perk · full local demand and quiet rival campaigns.</small>':`<button ${b.loyalty>=4?'disabled':''} onclick="compete(${i},false)">${b.loyalty>=4?'Loyalty maxed':'Loyalty +4.5 pts · '+money(d.price*12*2**b.loyalty)}</button>
+      <button ${rivalPressureOpen(i)?'':'disabled'} onclick="pressureRival(${i})">${rivalPressureOpen(i)?'Pressure campaign · '+money(ceil(d.price*8)):'Pressure unlocks at 20 sales'}</button>
+      <button ${rivalTalkOpen(i)&&b.deal<2?'':'disabled'} onclick="negotiateRival(${i})">${b.deal>=2?'Truce signed':rivalTalkOpen(i)?'Negotiate truce · '+money(ceil(acquisition(i)*.4)):'Negotiate after 35 sales and 2 loyalty'}</button>
       <button id="rival${i}" onclick="compete(${i},true)"></button>`}</div>`;
     }).join('')}</div>`;
 }
