@@ -67,7 +67,7 @@ function supply(i){
   let benefit=0;
   estates.forEach((d,j)=>{
     const [kind,level]=S.city.land[j];
-    if(kind===3&&(d[3]===i||d[4]===i))benefit+=.18+.09*level;
+    if(kind===3&&(d[3]===i||d[4]===i))benefit+=.05+.025*level;
   });
   return 1+benefit;
 }

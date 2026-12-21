@@ -96,8 +96,8 @@ function landView(){
     const per=rent*2**level*(hasAsset(3)?2:1);
     return `<div class="card"><div class="split"><b>${name}</b><span class="pill">${['Vacant','Owned','Rental',type][kind]}</span></div>
       ${kind!==3?'<p>Rent · '+money(per)+'/s</p>':''}
-      ${kind!==2?'<p>'+type+' · '+cargo+'<br>'+D[a].name+' + '+D[b].name+'<br>+'+(18+level*9)+'% per sale</p>':''}
-      ${kind===0?btn('buy','Buy lot'):kind===1?btn('rent','Build rental')+btn('supply','Build '+type):level<3?btn('upgrade',kind===2?'Double rent':'Add 9 points'):'<small>Fully developed</small>'}
+      ${kind!==2?'<p>'+type+' · '+cargo+'<br>'+D[a].name+' + '+D[b].name+'<br>+'+(5+level*2.5)+'% per sale</p>':''}
+      ${kind===0?btn('buy','Buy lot'):kind===1?btn('rent','Build rental')+btn('supply','Build '+type):level<3?btn('upgrade',kind===2?'Double rent':'Add 2.5 points'):'<small>Fully developed</small>'}
       ${kind?btn('sell','Sell') :''}</div>`;
   }).join('')}</div>`;
 }

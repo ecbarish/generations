@@ -47,6 +47,7 @@ function element() {
   el.removeAttribute = () => {};
   el.querySelector = () => null;
   el.querySelectorAll = () => [];
+  el.contains = () => false;
   el.showModal = () => { el.open = true; };
   el.close = () => {
     el.open = false;
@@ -73,6 +74,8 @@ function boot(stubUi) {
     confirm: () => false,
     document: {
       hidden: false,
+      body: null,
+      documentElement: { style: {} },
       head: { appendChild() {} },
       getElementById(id) { return dom[id] || (dom[id] = element()); },
       createElement() { return element(); },
@@ -742,7 +745,7 @@ function withSupplyBase(coeff, fn) {
     estates.forEach(function (d, j) {
       const kind = S.city.land[j][0];
       const level = S.city.land[j][1];
-      if (kind === 3 && (d[3] === i || d[4] === i)) benefit += coeff + 0.09 * level;
+      if (kind === 3 && (d[3] === i || d[4] === i)) benefit += coeff + 0.025 * level;
     });
     return 1 + benefit;
   };
@@ -797,7 +800,7 @@ if (ANCHOR_ONLY) {
   const supplyCut = withSupplyBase(0.05, function () {
     return {
       coeff: 0.05,
-      keptUpgrade: 0.09,
+      keptUpgrade: 0.025,
       cart: facilityPair(staffed, 0),
       both: facilityPair(pizzaMid.snap, 0),
       harbor: facilityPair(harborMid.snap, 1),
@@ -1037,7 +1040,7 @@ function main() {
     facilityRows
   );
   console.log('');
-  console.log('Proposed supply base 0.05 (upgrade step left at 0.09), re-simulated on the real sale loop:');
+  console.log('Tuned supply bonus 0.05 + 0.025 * level, measured on the real sale loop:');
   for (const row of [
     ['coffee only', report.supplyCut.cart],
     ['coffee and pizza', report.supplyCut.both],
