@@ -1,6 +1,6 @@
 # Main Street • Empire Edition
 
-CITY-01 · v0.3.1 · [Merged #687](https://github.com/ecbarish/generations/pull/687)
+CITY-DEPTH-1 · v0.3.2 · [Merged #695](https://github.com/ecbarish/generations/pull/695)
 
 This is the standalone coffee-cart simulator from Evan's City Edition game. It is separate from the Hearthwick design and has no launcher entry. Open index.html from this folder in the checkout. No build, login or network connection is required. Use a regular browser for automatic local saves. To move a game, export from ☰ and import the JSON on the other device.
 
@@ -60,5 +60,5 @@ Follow-up design options include finite shipments with a buffer, rival bids for 
 
 ## Changelog
 
-- CITY-DEPTH-1 (2026-12-21): After the first standing order, rivals bid on Contract Desk work. You can Hold Margin, Undercut Margin, or promise Rush / Volume. Named staff bring events with cash, training, promotion, or morale trade-offs. Supply routes can specialize once both firms are open, without changing the tuned 5% + 2.5% supply baseline. Rival firms can be pressed, negotiated with, or bought out. Empire exits now include Strategic Sale, Franchise IPO, and Family Holding Company, each with a different comeback perk.
+- v0.3.2 (2026-12-21, CITY-DEPTH-1, PR #695): After the first standing order, rivals bid on Contract Desk work. You can Hold Margin, Undercut Margin, or promise Rush / Volume. Named staff bring events with cash, training, promotion, or morale trade-offs. Supply routes can specialize once both firms are open, without changing the tuned 5% + 2.5% supply baseline. Rival firms can be pressed, negotiated with, or bought out. Empire exits now include Strategic Sale, Franchise IPO, and Family Holding Company, each with a different comeback perk. A rival bid or staff event does not replace an accepted order. New saves still use `mainstreet-empire-3`. The game stays outside the launcher.
 - v0.3.1 (2026-12-21, CITY-01, PR #687, with CITY-POLISH PR #690): Main Street • Empire Edition is the first merged build on main. You start at the coffee cart and grow seven companies. City Hall lets you visit shops, set pay, train staff, develop land, route supplies, compete for customers, buy rivals, invest, issue shares and spend personal income. Personal assets survive an empire sale. Pull request 690 gives each firm its own building through four growth tiers, keeps buttons at least 44 pixels tall, and sets the supply bonus to 5% plus 2.5% per upgrade, so rent is the better first parcel while only the coffee cart is open and supply is the better use once Pizza Shop is staffed. The game stays outside the launcher. New saves use `mainstreet-empire-3`. Previous `mainstreet-city-2` and `mainstreet-empire-v1` saves are read on first load when available.
