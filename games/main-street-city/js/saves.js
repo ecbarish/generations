@@ -45,6 +45,19 @@ function read(data) {
         s.reserve,
         s.totalEarned
     ].every((v)=>valid(v)) || !arr(s.tech, 4, (v)=>integer(v, 5)) || !Array.isArray(s.claimed) || !s.claimed.every((v)=>integer(v, 15))) throw Error();
+    if (s.reputation == null) s.reputation = 0;
+    if (s.momentumUntil == null) s.momentumUntil = 0;
+    if (s.eventReady == null) s.eventReady = 0;
+    if (s.legacy == null) s.legacy = '';
+    if (s.event === undefined) s.event = null;
+    if (!Array.isArray(s.parcelSpec) || s.parcelSpec.length !== 4) s.parcelSpec = [0, 0, 0, 0];
+    if (!integer(s.reputation, 12) || !valid(s.momentumUntil) || !valid(s.eventReady) || typeof s.legacy !== 'string' || ![
+        '',
+        'sale',
+        'franchise',
+        'family'
+    ].includes(s.legacy) || !arr(s.parcelSpec, 4, (v)=>integer(v, 1))) throw Error();
+    if (s.event && (typeof s.event !== 'object' || typeof s.event.id !== 'string' || !integer(s.event.i, 6) || !integer(s.event.j, 2) || !integer(s.event.k, 500))) throw Error();
     s.biz = x.biz.map((old, i)=>{
         let b = {
             ...fresh(i),

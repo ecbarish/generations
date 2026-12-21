@@ -26,12 +26,12 @@ function founder(){
     rental:0,dividends:0,withdrawn:0};
 }
 function department(){
-  return {people:[[],[],[]],pay:1,wonRival:false,loyalty:0};
+  return {people:[[],[],[]],pay:1,wonRival:false,loyalty:0,deal:0,pressureUntil:0};
 }
 function person(i,j,k){
   const id=i*47+j*7+k*29;
   const label=names[id%16]+' '+surnames[(floor(id/16)+id)%16]+(k>=256?' '+(1+floor(k/256)):'');
-  return {name:label,grade:0,trained:0};
+  return {name:label,grade:0,trained:0,spark:0};
 }
 function syncTeam(i){
   const b=biz(i);
@@ -77,7 +77,7 @@ function morale(b,p){
 function strength(b,j){
   const crew=b.people[j];
   if(!crew.length)return b.staff[j];
-  return sum(crew.map(p=>(1+.23*p.trained+.4*p.grade)*(1+(morale(b,p)-76)/100)));
+  return sum(crew.map(p=>(1+.23*p.trained+.4*p.grade+.08*(p.spark||0))*(1+(morale(b,p)-76)/100)));
 }
 function wageRate(b){
   const size=sum(b.staff);
@@ -88,11 +88,16 @@ function wageRate(b){
 function marketShare(i,mode=biz(i).mode){
   const b=biz(i);
   if(b.wonRival)return 1;
-  const pressure=[0,.08,.18,.04][floor(S.city.market/120)%4];
-  return max(.24,min(.96,.72+(.08*(1-mode))+.035*b.marketing+.045*b.level+.045*b.loyalty-pressure));
+  let pressure=[0,.08,.18,.04][floor(S.city.market/120)%4];
+  if(b.deal>=2)pressure*=.45;
+  if(b.pressureUntil>now())pressure*=.35;
+  const negotiated=b.deal>=2?.06:0;
+  return max(.24,min(.96,.72+(.08*(1-mode))+.035*b.marketing+.045*b.level+.045*b.loyalty+negotiated-pressure));
 }
 function acquisition(i){return ceil(D[i].price*(220+35*i)*(1+.25*biz(i).level))}
 function rivalOpen(i){return biz(i).owned&&full(biz(i))&&biz(i).sold>=50}
+function rivalPressureOpen(i){return biz(i).owned&&full(biz(i))&&biz(i).sold>=20&&!biz(i).wonRival}
+function rivalTalkOpen(i){return biz(i).owned&&full(biz(i))&&biz(i).sold>=35&&biz(i).loyalty>=2&&!biz(i).wonRival}
 function payFor(cost,action){
   if(!spend(cost))return toast('Need '+money(cost-S.cash)+' more.');
   action();
@@ -107,6 +112,7 @@ function parcelCost(j,action){
   if(action==='rent')return ceil(.8*base);
   if(action==='supply')return ceil(1.3*base);
   if(action==='upgrade')return ceil(base*1.7*2**level);
+  if(action==='specialize')return ceil(base*.9);
   const invested=base+(kind>=2?ceil(base*(kind===2?.8:1.3)):0);
   let total=invested;
   for(let k=0;k<level;k++)total+=ceil(base*1.7*2**k);
@@ -117,11 +123,18 @@ function parcel(j,action){
   const lot=S.city.land[j],cost=parcelCost(j,action);
   if(action==='sell'&&lot[0]){
     if(!confirm('Sell '+estates[j][0]+' and end its benefits for '+money(cost)+'?'))return;
-    S.cash+=cost;S.city.land[j]=[0,0];log('Sold '+estates[j][0]);finishDeal();return;
+    S.cash+=cost;S.city.land[j]=[0,0];S.parcelSpec[j]=0;log('Sold '+estates[j][0]);finishDeal();return;
   }
   const kind={buy:1,rent:2,supply:3}[action];
   if(action==='upgrade'){
     if(lot[0]<2||lot[1]>=3)return;
+  }else if(action==='specialize'){
+    if(lot[0]!==3||S.parcelSpec[j])return;
+    payFor(parcelCost(j,'specialize'),()=>{
+      S.parcelSpec[j]=1;
+      log(estates[j][0]+' specialized its supply route.');
+    });
+    return;
   }else if(!kind||lot[0]!==Number(kind>1))return;
   payFor(cost,()=>{
     if(action==='upgrade')lot[1]++;else lot[0]=kind;
@@ -150,12 +163,32 @@ function compete(i,buyout){
   if(buyout){
     if(!rivalOpen(i))return;
     payFor(acquisition(i),()=>{
-      b.wonRival=true;b.locations++;
+      b.wonRival=true;b.deal=3;b.locations++;
       log(rivals[i]+' joined your company with a new branch.');
     });
   }else if(b.loyalty<4){
     payFor(D[i].price*12*2**b.loyalty,()=>{b.loyalty++});
   }
+}
+function pressureRival(i){
+  advance(now());
+  const b=biz(i);
+  if(!rivalPressureOpen(i))return;
+  payFor(ceil(D[i].price*8),()=>{
+    b.deal=max(b.deal,1);
+    b.pressureUntil=now()+180000;
+    log('You pressed '+rivals[i]+'. Their street campaign quieted for three minutes.');
+  });
+}
+function negotiateRival(i){
+  advance(now());
+  const b=biz(i);
+  if(!rivalTalkOpen(i)||b.deal>=2)return;
+  payFor(ceil(acquisition(i)*.4),()=>{
+    b.deal=2;
+    b.loyalty=min(4,b.loyalty+1);
+    log(rivals[i]+' signed a truce. Their campaigns eased and your shop keeps more of the street.');
+  });
 }
 function drawCash(amount){
   advance(now());
@@ -194,11 +227,16 @@ function validateEmpire(s,integer,valid,arr){
   s.biz.forEach((b,i)=>{
     if(!integer(b.pay,2)||typeof b.wonRival!=='boolean'||!integer(b.loyalty,4)||
       !arr(b.people,3,a=>Array.isArray(a)))throw Error('Invalid team');
+    if(b.deal==null)b.deal=b.wonRival?3:0;
+    if(b.pressureUntil==null)b.pressureUntil=0;
+    if(!integer(b.deal,3)||!valid(b.pressureUntil))throw Error('Invalid rival deal');
     b.people.forEach((crew,j)=>{
       if(crew.length>b.staff[j])throw Error('Too many staff');
       while(crew.length<b.staff[j])crew.push(person(i,j,crew.length));
       crew.forEach((p,k)=>{
         if(!integer(p.grade,2)||!integer(p.trained,3)||p.grade>p.trained)throw Error('Invalid training');
+        if(p.spark==null)p.spark=0;
+        if(!integer(p.spark,2))throw Error('Invalid staff spark');
         p.name=person(i,j,k).name;
       });
     });

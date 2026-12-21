@@ -29,6 +29,7 @@ function tick() {
         autoTime = t;
     }
     paint();
+    depthTick();
     if (t - saved >= 4000) {
         save();
         saved = t;

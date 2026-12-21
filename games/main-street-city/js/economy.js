@@ -12,8 +12,8 @@ function calc(i, t = now(), mode = biz(i).mode) {
     ][mode] * (1 + .2 * S.tech[1]) * (b.manager && b.spec === 1 ? 1.35 : 1) * boost(1) * ([
         2,
         5
-    ].includes(i) && link(i - 1) ? 1.3 : 1);
-    let price = (S.city.listed ? .85 : 1) * supply(i) * (hasAsset(4) ? 1.2 : 1) * (1 - wageRate(b)) * d.price * (1 + .15 * S.built) * (1 + .12 * b.marketing) * 1.85 ** b.level * (1 + .25 * S.prestige) * [
+    ].includes(i) && link(i - 1) ? 1.3 : 1) * (1 + .01 * (S.reputation || 0)) * (S.legacy === 'franchise' ? 1.06 : 1);
+    let price = (S.city.listed ? .85 : 1) * supply(i) * (1 + parcelPair(i)) * (hasAsset(4) ? 1.2 : 1) * (1 - wageRate(b)) * d.price * (1 + .15 * S.built) * (1 + .12 * b.marketing) * 1.85 ** b.level * (1 + .25 * S.prestige) * (S.legacy === 'family' ? 1.05 : 1) * (S.legacy === 'sale' ? 1.02 : 1) * [
         .73,
         1,
         1.48
@@ -165,8 +165,12 @@ function sell(i, n, value) {
             S.cash += o.reward;
             S.stars += o.stars;
             S.won++;
+            if (o.contested) {
+                S.reputation = min(12, (S.reputation || 0) + 1);
+                S.momentumUntil = now() + 90000;
+            }
             S.order = null;
-            let m = D[i].client + ' delivered! +' + money(o.reward) + ' · +' + o.stars + ' ★';
+            let m = D[i].client + ' delivered! +' + money(o.reward) + ' · +' + o.stars + ' ★' + (o.contested ? ' · street momentum' : '');
             log(m);
             toast(m);
         }
