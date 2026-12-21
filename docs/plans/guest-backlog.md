@@ -1,5 +1,9 @@
 # Guest backlog
 
+### CITY-01 · Main Street Empire Edition (2026-12-18)
+
+Claimed by Codex for Evan in #687. Work is isolated in games/main-street-city. The existing Hearthwick plan and launcher are untouched. See games/main-street-city/README.md on codex/main-street-city for parallel follow-ups and testing. Browser evidence is still needed. No release requested.
+
 ## Saltmarsh (Nov 23)
 
 Requested by Evan on Nov 23 2026 ("tell both Dev Leads to launch big batches and the Director to deepen the backlogs"), relayed by Token Warden and Generations Director. Saltmarsh still comes first (Nov 12 rule). Other games stay parked until Evan reopens them.
