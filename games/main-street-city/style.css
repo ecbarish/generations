@@ -85,6 +85,8 @@ nav .active{color:var(--green);border-color:var(--green)}
 .meter i{display:block;height:100%;background:#15956c;border-radius:8px;transition:width .2s}
 .slow .meter i{background:#da8e40}
 .note{background:#eff3ed;padding:12px 13px;border-radius:9px;color:#39564f;font-size:13px;line-height:1.55;min-height:80px}
+#projects{min-height:310px}
+#links{min-height:181px}
 .note b{color:#0c644e}
 .sep{height:1px;background:var(--line);margin:14px 0}
 .entry{display:flex;gap:11px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
@@ -162,7 +164,7 @@ header .label{display:none}
 .pad{padding:12px}
 .shops{padding:4px}
 .shop{min-width:148px;padding:6px 5px;min-height:44px}
-.scene svg{max-height:132px}
+.scene svg{max-height:108px}
 .scene .status{font-size:10px;top:6px;left:6px;position:absolute;display:block;margin:0;max-width:48%}
 .tasks{gap:5px}
 .task{padding:7px}
@@ -178,7 +180,9 @@ header .label{display:none}
 .entry>div{min-width:130px}
 .entry .tile{display:none}
 .row,.split{gap:6px}
-.note{font-size:12px}
+.note{font-size:12px;min-height:112px}
+#projects{min-height:280px}
+#links{min-height:151px}
 .rightcol{grid-template-columns:1fr}
 .price button{font-size:13px}
 main{width:95%}
@@ -186,7 +190,7 @@ nav{padding:0 3px}
 nav button{font-size:12px;padding:11px 8px}
 .mobilegoal{display:block!important}
 .mini{font-size:11px}
-.scene svg{width:100%;height:auto;margin-left:0;max-height:132px}
+.scene svg{width:100%;height:auto;margin-left:0;max-height:108px}
 }
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}
@@ -227,9 +231,15 @@ header button{min-height:44px;min-width:44px;padding:6px}
 dialog{padding:13px}
 button{min-height:44px;min-width:44px}
 }
+@media(max-width:420px){
+.scene{display:flex;flex-direction:column}
+.scene .status{position:static;display:block;margin:4px 8px 6px;max-width:none;align-self:flex-start}
+}
 @media(max-width:360px){
 nav#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 2px}
 nav#tabs button{padding:10px 2px;font-size:11px;min-width:0;white-space:normal}
+.note{min-height:120px}
+#projects{min-height:300px}
 }
 @media(max-width:550px){
 .citycards{grid-template-columns:1fr}
