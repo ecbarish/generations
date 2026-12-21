@@ -66,8 +66,36 @@ for(let k=0;k<4;k++){
 let modern=read(JSON.stringify(S));assert(modern.city.listed);
 modern.city.land[0][0]=-1;assert.throws(()=>read(JSON.stringify(modern)));
 hq();milestones();menu();reserve();
+// Festival quotas are independent. Surplus from one cannot fill the other.
+{
+  const before=JSON.stringify(S);
+  assert(festivalMenu(0).includes('Pizza'));
+  previewFestival(0,1);accept(0);board();
+  let order=S.order;
+  const stars=S.stars, won=S.won, cash=S.cash;
+  sell(2,1,1);
+  assert.equal(order.done,0);
+  sell(1,order.partner.qty*2,1);
+  assert.equal(order.partner.done,order.partner.qty);
+  assert.equal(S.stars,stars);
+  S=read(JSON.stringify(S));
+  const broken=JSON.parse(JSON.stringify(S));
+  broken.order.partner.i=0;
+  assert.throws(()=>read(JSON.stringify(broken)));
+  broken.order.partner.i=1;broken.order.partner.done=-1;
+  assert.throws(()=>read(JSON.stringify(broken)));
+  sell(0,order.qty,1);sell(0,1,1);paint();
+  assert.equal(S.order,null);assert.equal(S.stars,stars+2);assert.equal(S.won,won+1);
+  near(S.cash,cash+2+order.partner.qty*2+order.qty+order.reward);
+  previewFestival(1,0);accept(0);cancelOrder();assert.equal(S.order,null);
+  previewFestival(0,1);accept(0);
+  elapse(3600000);advance(now());
+  assert.equal(S.order,null);assert.equal(S.stars,stars+4);
+  S=read(before);closeDlg();
+}
 let wallet=S.city.wallet;sellAll();
 assert.equal(owned(),1);assert(S.prestige>0);assert.equal(S.tech[0],1);
 assert.equal(S.city.wallet,wallet);assert.equal(S.city.assets.length,5);
 assert.equal(rental(),0);assert.equal(portfolioValue(),0);assert(!S.city.listed);
+assert(!festivalMenu(0).includes('Partner with'));
 save();assert(!saveHeld);assert(localStorage.getItem(key));

@@ -159,14 +159,15 @@ function sell(i, n, value) {
     S.totalEarned += cash;
     civicSale(i, n);
     let o = S.order;
-    if (o && o.i === i) {
-        o.done += n;
-        if (o.done + 1e-6 >= o.qty) {
+    const part = o?.i === i ? o : o?.partner?.i === i ? o.partner : null;
+    if (part) {
+        part.done = min(part.qty, part.done + n);
+        if (o.done + 1e-6 >= o.qty && (!o.partner || o.partner.done + 1e-6 >= o.partner.qty)) {
             S.cash += o.reward;
             S.stars += o.stars;
             S.won++;
             S.order = null;
-            let m = D[i].client + ' delivered! +' + money(o.reward) + ' · +' + o.stars + ' ★';
+            let m = (o.partner ? "Street festival" : D[i].client) + ' delivered! +' + money(o.reward) + ' · +' + o.stars + ' ★';
             log(m);
             toast(m);
         }

@@ -153,12 +153,23 @@ function paint() {
     }
     projectCard();
     let o = S.order, card = o ? '<div class=label>Active · ' + D[o.i].name + '</div><h3>' + D[o.i].client + '</h3><p id=orderline></p><div class=meter><i id=orderbar></i></div><b class=coin>' + money(o.reward) + ' + ' + o.stars + ' ★</b><button class="full warm" onclick="board()">Manage order</button>' : '<div class=label>Contract desk</div><h3>Earn research stars</h3><p>Fill a client order for extra cash and permanent upgrades.</p><button class="full warm" onclick="board()">Choose a contract →</button>';
+    if(o?.partner)card='<div class=label>Joint contract</div><h3>🎪 Street festival</h3><p id=orderline></p><div class=meter><i id=orderbar></i></div><p id=partnerline></p><div class=meter><i id=partnerbar></i></div><b class=coin>'+money(o.reward)+' + 2 ★</b><button class="full warm" onclick="board()">Manage festival</button>';
+    if(panelName==='festival' && !o?.partner){
+        modal('Festival complete','<p>Both deliveries arrived. Your cash and two stars have been credited.</p><button onclick="board()">Choose another contract</button>');
+    }
     if ($('contract').dataset.key !== card) {
         $('contract').innerHTML = card;
         $('contract').dataset.key = card;
     }
     if (o) {
-        $('orderline').textContent = num(o.done) + ' / ' + num(o.qty) + ' · ' + (o.end ? sec(max(0, ceil((o.end - t) / 1000))) + ' left' : 'No deadline');
+        if(o.partner){
+            for(const p of [o,o.partner]){
+                const id=p===o?'order':'partner', line=festivalLine(p);
+                $(id+'line').textContent=line;
+                $(id+'bar').style.width=100*p.done/p.qty+'%';
+                if(panelName==='festival')$('delivery'+p.i).textContent=line;
+            }
+        } else $('orderline').textContent = num(o.done) + ' / ' + num(o.qty) + ' · ' + (o.end ? sec(max(0, ceil((o.end - t) / 1000))) + ' left' : 'No deadline');
         $('orderbar').style.width = 100 * o.done / o.qty + '%';
     }
     if (dirty) {

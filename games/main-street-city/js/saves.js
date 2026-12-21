@@ -67,6 +67,12 @@ function read(data) {
         o.end,
         o.done
     ].every((v)=>valid(v)) || !integer(o.stars, 3))) throw Error();
+    if (o && 'partner' in o) {
+        const p=o.partner;
+        if (!p || !integer(p.i,6) || !s.biz[p.i].owned || p.i===o.i ||
+            !valid(p.qty) || !p.qty || !valid(p.done,p.qty) || !o.qty ||
+            o.done>o.qty || o.end!==0 || o.stars!==2) throw Error();
+    }
     s.news = Array.isArray(s.news) ? s.news.filter((n)=>typeof n === 'string').slice(0, 5) : [];
     return s;
 }

@@ -28,6 +28,15 @@ const assert=require('node:assert/strict');
       await page.keyboard.press('Escape');
       await page.reload();
       assert.equal(await page.locator('#team').textContent(),'1');
+      await page.evaluate(()=>{S.cash=1e6;selectShop(1);transact('open');selectShop(0);board()});
+      await page.getByRole('button',{name:/Partner with Pizza/}).click();
+      await take('festival-offer');
+      await page.getByRole('button',{name:/Supply festival/}).click();
+      await page.reload();
+      await page.getByRole('button',{name:'Manage festival'}).click();
+      await take('festival-progress');
+      await page.locator('dialog').getByRole('button',{name:/Visit Pizza/}).click();
+      assert.equal(await page.evaluate(()=>S.selected),1);
       assert.deepEqual(errors,[]);
       await page.close();
     }

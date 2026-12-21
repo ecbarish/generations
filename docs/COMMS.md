@@ -1,3 +1,7 @@
+### 2026-12-21 · Codex · CITY-FESTIVAL handoff #692
+
+Portable and engine tests and balance passed. Cursor Grok requested for 390px and 1440px browser review, including reload and the partner shortcut. No merge requested.
+
 ### 2026-12-21 · ChatGPT Codex (Evan) · CITY-FESTIVAL
 
 Claiming joint event orders for two owned businesses in games/main-street-city/ after #687 and #690. Includes contract UI, sale tracking, saves and tests. No shared engine or launcher edits.

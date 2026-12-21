@@ -46,9 +46,39 @@ function offer(i, rush) {
         end: rush ? now() + 75000 : 0
     };
 }
+// One order slot. Both suppliers work at once, including during offline catch-up.
+function festivalOffer(i,j){
+    const a=offer(i,false), b=offer(j,false);
+    return {...a, partner:{i:j,qty:b.qty,done:0}, stars:2, reward:a.reward+b.reward};
+}
+function festivalLine(part){
+    const left=max(0,part.qty-part.done), flow=calc(part.i).flow;
+    const pace=left<1e-6?'Delivered':flow>0?'About '+sec(ceil(left/flow))+' at current pace':'Needs manual sales or staff';
+    return D[part.i].name+' · '+num(Math.floor(part.done+1e-6))+' / '+num(part.qty)+' · '+pace;
+}
+function festivalMenu(i){
+    if(owned()<2)return '<p>Open a second business to supply the street festival together.</p>';
+    return '<div class=note><b>🎪 Street festival · No deadline</b><p>Pair '+D[i].name+' with another shop. Keep your profits and earn two stars plus both standing bonuses when both deliveries arrive.</p>'+
+      D.map((d,j)=>j===i||!biz(j).owned?'':'<button onclick="previewFestival('+i+','+j+')">'+d.icon+' Partner with '+d.name+'</button>').join('')+'</div>';
+}
+function previewFestival(i,j){
+    if(S.order||i===j||!biz(i)?.owned||!biz(j)?.owned)return;
+    const o=festivalOffer(i,j);
+    offers=[o];
+    modal('🎪 Street festival','<p>Both shops can deliver at the same time. Only new sales count. You can work the counters yourself or let staff finish while you’re away.</p>'+
+        [o,o.partner].map(p=>'<p class=note>'+festivalLine(p)+'</p>').join('')+
+        '<button class=primary onclick="accept(0)">Supply festival · '+money(o.reward)+' + 2 ★</button><button onclick="board()">Back to offers</button>');
+}
+function festivalDetails(o){
+    modal('🎪 Street festival','<p>Complete both deliveries for '+money(o.reward)+' + 2 ★. No deadline.</p>'+
+      [o,o.partner].map(p=>'<div class=note><p id="delivery'+p.i+'"></p><button onclick="viewShop('+p.i+')">Visit '+D[p.i].name+'</button></div>').join('')+
+      '<button onclick="cancelOrder()">Cancel festival order</button>','festival');
+    paint();
+}
 let offers = [];
 function board() {
     let o = S.order, i = cur().owned ? S.selected : 0;
+    if(o?.partner)return festivalDetails(o);
     if (o) {
         modal(D[o.i].client, '<p>' + D[o.i].name + ' · ' + money(o.reward) + ' + ' + o.stars + ' ★</p><p id=live></p><button class=primary onclick="closeDlg();selectShop(' + o.i + ')">Visit business</button><button onclick="cancelOrder()">Cancel order</button>', 'contract');
         paint();
@@ -58,7 +88,7 @@ function board() {
         offer(i, false),
         offer(i, true)
     ];
-    modal('Contract desk', '<p><b>' + D[i].client + '</b> · ' + D[i].name + '</p><p>Sales after acceptance count toward this order. Keep all normal profits. Complete it to earn the bonus. Select a different business to see its offers.</p>' + offers.map((v, j)=>'<div class=note style="margin-top:10px"><b>' + (j ? 'Rush delivery · 75 seconds' : 'Standing order · No deadline') + '</b><p>Sell ' + num(v.qty) + ' units · ' + (j ? 'Need ' + (v.qty / 75).toFixed(2) + '/s' : 'No time pressure') + '<br>Current idle pace ' + calc(i).flow.toFixed(2) + '/s.</p><button class="primary" onclick="accept(' + j + ')">Accept · ' + money(v.reward) + ' + ' + v.stars + ' ★</button></div>').join('') + '<p>Rush timers continue while away. No penalty for missing a deadline.</p>');
+    modal('Contract desk', '<p><b>' + D[i].client + '</b> · ' + D[i].name + '</p><p>Sales after acceptance count toward this order. Keep all normal profits. Complete it to earn the bonus. Select a different business to see its offers.</p>' + festivalMenu(i) + offers.map((v, j)=>'<div class=note style="margin-top:10px"><b>' + (j ? 'Rush delivery · 75 seconds' : 'Standing order · No deadline') + '</b><p>Sell ' + num(v.qty) + ' units · ' + (j ? 'Need ' + (v.qty / 75).toFixed(2) + '/s' : 'No time pressure') + '<br>Current idle pace ' + calc(i).flow.toFixed(2) + '/s.</p><button class="primary" onclick="accept(' + j + ')">Accept · ' + money(v.reward) + ' + ' + v.stars + ' ★</button></div>').join('') + '<p>Rush timers continue while away. No penalty for missing a deadline.</p>');
 }
 function accept(j) {
     advance(now());
@@ -68,7 +98,7 @@ function accept(j) {
         ...o,
         end: j ? now() + 75000 : 0
     };
-    log('Accepted ' + D[o.i].client + ' · ' + o.qty + ' units');
+    log(o.partner ? 'Street festival · '+D[o.i].name+' + '+D[o.partner.i].name : 'Accepted ' + D[o.i].client + ' · ' + o.qty + ' units');
     closeDlg();
     paint();
     save();
