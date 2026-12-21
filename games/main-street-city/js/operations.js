@@ -8,6 +8,18 @@ function change(t) {
     renderBody();
     paint();
 }
+function bindTabs() {
+    const nav = $('tabs');
+    if (!nav || nav.dataset.bound === '1') return;
+    nav.dataset.bound = '1';
+    nav.addEventListener('click', (e)=>{
+        const btn = e.target.closest ? e.target.closest('button') : e.target;
+        if (!btn || !nav.contains(btn)) return;
+        const buttons = [...nav.querySelectorAll('button')];
+        const i = buttons.indexOf(btn);
+        if (i >= 0) change(i);
+    });
+}
 function refresh() {
     let i = S.selected, b = cur();
     street(i);
@@ -32,12 +44,20 @@ function buy(type, j, cost, label = '') {
 }
 function renderBody() {
     let i = S.selected, b = cur(), d = D[i], out = '';
-    $('tabs').innerHTML = b.owned ? [
-        'Operations',
-        'Upgrades',
-        'Managers',
-        'Expansion'
-    ].map((n, j)=>`<button class="${tab === j ? 'active' : ''}" onclick="change(${j})">${n}</button>`).join('') : '';
+    const tabHost = $('tabs');
+    if (!b.owned) tabHost.innerHTML = '';
+    else if (tabHost.dataset.ready !== '1' || tabHost.querySelectorAll('button').length !== 4) {
+        tabHost.innerHTML = [
+            'Operations',
+            'Upgrades',
+            'Managers',
+            'Expansion'
+        ].map((n, j)=>`<button type="button" data-tab="${j}" class="${tab === j ? 'active' : ''}">${n}</button>`).join('');
+        tabHost.dataset.ready = '1';
+        bindTabs();
+    } else {
+        [...tabHost.querySelectorAll('button')].forEach((btn, j)=>btn.className = tab === j ? 'active' : '');
+    }
     if (!b.owned) {
         out = `<div class=label>Purchase price</div><h2>${money(d.cost)}</h2><div class=meter><i id=acq></i></div><p id=needed></p>` + row(d.icon, d.client, 'Contract unlocked with this business.') + row('👥', 'First team · ' + money(sum(d.hire)), 'One employee per job before research discounts. Income is an estimate.') + row('↗', 'Starting profit · ' + money(calc(i, Infinity).price * d.speed * (hasAsset(1) ? 1.1 : 1) * .93 * ([
             1,
@@ -45,7 +65,7 @@ function renderBody() {
             6
         ].includes(i) && link(i - 1) ? 1.25 : 1) * (1 + .15 * S.tech[0])) + '/s', 'With one worker per task at standard pricing.') + '<button class="full primary" id=openShop onclick="transact(\'open\')">Open ' + d.name + '</button>';
     } else if (tab === 0) {
-        out = `<div class=split><div><h3>Production line</h3><small>Work or hire · Sale prices include wages</small></div><button id=flash class="warm smallbtn" onclick="transact('boost')"></button></div><div class=tasks>${range.map((j)=>`<div class=task id=t${j}><div class=split><span class=tile>${d.icons[j]}</span><span class=label id=tag${j}></span></div><h4>${d.items[j]}</h4><strong id=q${j}></strong><div class=meter><i id=m${j}></i></div><small id=r${j}></small><button class=primary id=w${j} onclick="work(${j})">${d.jobs[j]}${batch(i, j) > 1 ? ' ×' + batch(i, j) : ''}</button><small>${d.roles[j]} · ${b.staff[j]} hired</small><button id=h${j} onclick="transact('hire',${j})">Hire ${money(hcost(i, j))}</button></div>`).join('')}</div><div class=note id=hint></div><div class="split wrap" style="margin-top:12px"><small>1 / 2 / 3 to work each step</small><button class=smallbtn onclick="board()">View contracts →</button></div>`;
+        out = `<div class=split><div><h3>Production line</h3><small>Work or hire · Sale prices include wages</small></div><div><button id=flash class="warm smallbtn" onclick="transact('boost')"></button><small id=flashwhy></small></div></div><div class=tasks>${range.map((j)=>`<div class=task id=t${j}><div class=split><span class=tile>${d.icons[j]}</span><span class=label id=tag${j}></span></div><h4>${d.items[j]}</h4><strong id=q${j}></strong><div class=meter><i id=m${j}></i></div><small id=r${j}></small><button class=primary id=w${j} onclick="work(${j})">${d.jobs[j]}${batch(i, j) > 1 ? ' ×' + batch(i, j) : ''}</button><small>${d.roles[j]} · ${b.staff[j]} hired</small><button id=h${j} onclick="transact('hire',${j})">Hire ${money(hcost(i, j))}</button></div>`).join('')}</div><div class=note id=hint></div><div class="split wrap" style="margin-top:12px"><small>1 / 2 / 3 to work each step</small><button class=smallbtn onclick="board()">View contracts →</button></div>`;
     } else if (tab === 1) {
         out = '<h3>Equipment &amp; marketing</h3><p>Each equipment level boosts staff capacity by 55% and improves manual output.</p>' + range.map((j)=>row(d.icons[j], d.tools[j] + ' · Lv ' + b.gear[j], d.jobs[j] + ' · Click output ' + batch(i, j) + ' → ' + (ceil(1.7 ** (b.gear[j] + 1) * (1 + b.level)) + S.tech[3] + Number(hasAsset(0))), buy('gear', j, gcost(i, j)))).join('') + row('📣', 'Marketing · Lv ' + b.marketing, '+55% demand and +12% of base price.', buy('market', 0, mcost(i))) + row('★', 'City research', 'Use contract stars for permanent upgrades across the portfolio.', '<button onclick="hq()">Visit HQ</button>');
     } else if (tab === 2) {
@@ -66,7 +86,8 @@ function paint() {
     let i = S.selected, d = D[i], b = cur(), t = now(), a = calc(i, t), base = idle(Infinity), tally = owned();
     $('cash').textContent = money(S.cash);
     $('life').textContent = money(S.earned) + ' sales this run';
-    $('income').textContent = money(idle()) + '/s';
+    const empireIdle = idle(t);
+    $('income').textContent = money(empireIdle) + '/s';
     $('hour').textContent = money(base * 3600) + '/hr before boosts';
     $('team').textContent = num(team());
     $('mgrs').textContent = managers() + ' managers';
@@ -85,7 +106,7 @@ function paint() {
     $('stars').textContent = S.stars + ' ★';
     $('details').textContent = b.owned ? 'Tier ' + (b.level + 1) + ' · ' + money(a.price) + ' per sale' : 'New investment';
     $('rate').textContent = b.owned ? money(a.profit) + '/s' : money(d.cost);
-    $('autotext').textContent = b.owned ? 'Idle profit' : 'To open';
+    $('autotext').textContent = b.owned ? 'This shop idle · empire ' + money(empireIdle) + '/s' : 'To open';
     D.forEach((q, k)=>{
         $('biz' + k).textContent = biz(k).owned ? full(biz(k)) ? money(calc(k).profit) + '/s · ' + biz(k).locations + ' sites' : 'Owner operated' : k === tally ? S.cash >= q.cost ? 'Ready to open' : money(q.cost) + ' to open' : 'Locked · ' + money(q.cost);
     });
@@ -97,8 +118,8 @@ function paint() {
                 'Standard',
                 'Premium'
             ][j] + ' · ' + money(f.price) + '</small><b class="' + (b.mode === j ? 'good' : '') + '">' + money(f.profit) + '/s</b></div>';
-        }).join('') + '<small style="margin-top:7px">Projected idle profit. Hands-on sales bypass demand limits.</small>';
-        $('demand').innerHTML = '<div class=split><b>Demand</b><b>' + +a.demand.toFixed(2) + '/s</b></div><div class=meter><i style="width:' + 100 * a.flow / a.demand + '%"></i></div><small>' + Math.round(100 * a.flow / a.demand) + '% served by staff</small>';
+        }).join('') + '<small style="margin-top:7px">This shop idle at each price. Empire idle is ' + money(empireIdle) + '/s, matching the top bar. Hands-on sales bypass demand limits.</small>';
+        $('demand').innerHTML = '<div class=split><b>Demand</b><b>' + +a.demand.toFixed(2) + '/s</b></div><div class=meter><i style="width:' + 100 * a.flow / a.demand + '%"></i></div><small>' + Math.round(100 * a.flow / a.demand) + '% served by staff · ' + pressureText() + '. Rival campaigns change this shop\'s demand, so idle profit can dip when the street mood changes. Opening another shop does not cut this shop\'s rate.</small>';
         $('ad').textContent = 'Advertise · ' + money(mcost(i));
         $('ad').disabled = S.cash < mcost(i);
         if (tab === 0) {
@@ -114,6 +135,8 @@ function paint() {
             });
             $('flash').disabled = S.boostReady > t;
             $('flash').textContent = S.boostUntil > t ? '3× · ' + ceil((S.boostUntil - t) / 1000) + 's' : S.boostReady > t ? 'Ready ' + sec(ceil((S.boostReady - t) / 1000)) : '⚡ 3× Flash sale';
+            $('flash').title = S.boostUntil > t ? 'Flash sale is running. All shops earn triple until the timer ends.' : S.boostReady > t ? 'Flash sale is cooling down. Wait until the timer reaches zero, then you can start another 30 seconds of triple profit.' : 'Start a 30 second flash sale. Every open shop earns triple profit.';
+            if ($('flashwhy')) $('flashwhy').textContent = S.boostUntil > t ? 'Triple profit is active across every open shop.' : S.boostReady > t ? 'Cooling down · ready in ' + sec(ceil((S.boostReady - t) / 1000)) + '. Each flash sale needs a 2 minute wait after the 30 second rush.' : 'Ready now · 30s of triple profit, then a 2 minute wait.';
             let j = a.slow;
             $('hint').innerHTML = !sum(b.staff) ? '<b>Start here.</b> ' + d.jobs.join(' → ') + '. Each sale earns ' + money(a.price) + '.' + (!S.claimed.includes(0) ? ' Your first sale adds a $20 bonus.' : '') : !full(b) ? '<b>Next hire · ' + d.roles[j] + '.</b> Staff every step to earn while away. City Hall → People adjusts pay and training. Keep working the remaining jobs by hand.' : j === 3 ? '<b>Demand limits sales.</b> Try a lower price or run an ad before hiring more staff.' : '<b>' + d.jobs[j] + ' limits output.</b> ' + (a.rates.filter((r)=>Math.abs(r - a.flow) < 1e-6).length > 1 ? 'Several jobs are tied. Improve each tied task for higher output.' : 'Hire a ' + d.roles[j].toLowerCase() + ' or upgrade ' + d.tools[j].toLowerCase() + '.') + ' Compare pricing to maximize profit.';
         }

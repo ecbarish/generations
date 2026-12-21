@@ -1,6 +1,6 @@
 # Main Street • Empire Edition balance
 
-CITY-BAL measures the current game and proposes tuning. It does not change any game constant. The numbers below come from `node tests/balance.cjs`, which boots the real scripts and calls `work`, `transact`, `advance`, `parcel`, `board`, `accept`, and `study`. The harness never assigns `S.cash`. Milestone bonuses, the standing-order reward, and the Training star are the game's own payouts.
+CITY-BAL measured the opening and then applied the approved supply-bonus tuning. The numbers below come from `node tests/balance.cjs` after `supply()` changed from `0.18 + 0.09 * level` to `0.05 + 0.025 * level`. The harness boots the real scripts and calls `work`, `transact`, `advance`, `parcel`, `board`, `accept`, and `study`. It never assigns `S.cash`. Milestone bonuses, the standing-order reward, and the Training star are the game's own payouts.
 
 `tests/run.cjs` does not launch this file. It still runs the scenario suite. Run both commands from `games/main-street-city`.
 
@@ -26,9 +26,9 @@ Long idle waits use one `advance` per stretch. A 10-second check after hire 3 ma
 | Hire 2 | all | 0:00.750 | 0.0125 | $7.90 | 0 |
 | Hire 3 | all | 0:02.750 | 0.045833 | $102.30 | 9.3 |
 | First parcel, rental | README, rent before the shop | 0:38.250 | 0.6375 | $0.45 | 10.4 |
-| First parcel, supply | README, supply before the shop | 0:44.750 | 0.745833 | $192.90 | 12.6201 |
+| First parcel, supply | README, supply before the shop | 0:44.750 | 0.745833 | $192.90 | 11.22975 |
 | Second storefront | README rent path | 1:12.750 | 1.2125 | $300.31 | 11.795 |
-| Second storefront | README supply path | 1:21.000 | 1.35 | $300.38 | 12.6201 |
+| Second storefront | README supply path | 1:25.500 | 1.425 | $300.51 | 11.22975 |
 | Second storefront | Shop, then the rental | 0:44.750 | 0.745833 | $394.90 | 10.695 |
 | Second storefront | No order and no parcel | 1:01.750 | 1.029167 | $301.00 | 9.3 |
 
@@ -48,7 +48,7 @@ The thing that compresses the opening is hands-on work after the staff are hired
 
 With one worker per role, no parcels, and no order, the later openings are Pizza Shop at 1:01.643, Auto Garage at 3:26.739, Construction at 7:21.258, Hotel at 13:26.719, Tech Studio at 23:12.856, and Space Industry at 37:35.106. Idle profit at those moments is $9.30/s, $40.548/s, $188.6505/s, $1,014.4905/s, $5,664.4905/s, and $37,237.9905/s. Each shop funds the next one faster in clock time than the price jump suggests. All seven firms, still with one worker per role, are open 37:38.606 from the start, at $234,862.9905/s.
 
-The dominant early choices are to keep tapping, to open the pizza shop when the standing order pays, and to build supply rather than rent under the current 18% bonus. City Hall first is a legal path and finishes the rental at 38.250 seconds, but it is 28 seconds slower to the second storefront than opening the shop first.
+The dominant early choices are to keep tapping, to open the pizza shop when the standing order pays, and to choose rent or supply on the first parcel. After tuning, rent wins while only the coffee cart is open, and supply wins once the pizza shop is staffed. City Hall first is a legal path and finishes the rental at 38.250 seconds, but it is 28 seconds slower to the second storefront than opening the shop first.
 
 ## Pricing forecast
 
@@ -82,29 +82,25 @@ Costs are the lot plus the building. Orchard Lane is $240 + $192 = $432 to rent,
 | When | Parcel | Use | Cost | Income $/s | Extra $/s | Payback | 30-min net |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Coffee cart only | Orchard Lane | Rent | $432 | 10.4 | 1.1 | 6:32.728 | $1,548.00 |
-| Coffee cart only | Orchard Lane | Supply | $552 | 10.974 | 1.674 | 5:29.750 | $2,461.20 |
+| Coffee cart only | Orchard Lane | Supply | $552 | 9.765 | 0.465 | 19:47.097 | $285.00 |
 | Coffee and pizza | Orchard Lane | Rent | $432 | 41.648 | 1.1 | 6:32.728 | $1,548.00 |
-| Coffee and pizza | Orchard Lane | Supply | $552 | 47.84664 | 7.29864 | 1:15.631 | $12,585.55 |
+| Coffee and pizza | Orchard Lane | Supply | $552 | 42.5754 | 2.0274 | 4:32.270 | $3,097.32 |
 | Garage and construction | Harbor Works | Rent | $7,920 | 1033.4905 | 19 | 6:56.843 | $26,280.00 |
-| Garage and construction | Harbor Works | Supply | $10,120 | 1189.80015 | 175.30965 | 0:57.727 | $305,437.37 |
+| Garage and construction | Harbor Works | Supply | $10,120 | 1063.187625 | 48.697125 | 3:27.816 | $77,534.83 |
 | Hotel and tech | Station Row | Rent | $117,000 | 37527.9905 | 290 | 6:43.449 | $405,000.00 |
-| Hotel and tech | Station Row | Supply | $149,500 | 43758.2205 | 6520.23 | 0:22.929 | $11,586,914.00 |
+| Hotel and tech | Station Row | Supply | $149,500 | 39049.1655 | 1811.175 | 1:22.544 | $3,110,615.00 |
 | Tech and space | Skyline Pier | Rent | $3,240,000 | 243162.9905 | 8300 | 6:30.362 | $11,700,000.00 |
-| Tech and space | Skyline Pier | Supply | $4,140,000 | 276118.7205 | 41255.73 | 1:40.350 | $70,120,314.00 |
+| Tech and space | Skyline Pier | Supply | $4,140,000 | 246322.9155 | 11459.925 | 6:01.259 | $16,487,865.00 |
 
-Rent payback sits between 6:30.362 and 6:56.843 on every parcel, because each rent rate is a flat cash stream near the building's price divided by about 400 seconds. Supply payback shrinks as the served firms earn more, because the bonus is 18% of their sale price. On the cart alone, supply already pays back faster (5:29.750 versus 6:32.728) and is ahead by $913.20 after 30 minutes ($2,461.20 versus $1,548.00). Once the pizza shop is staffed, supply's extra income is $7.29864/s against rent's $1.10/s, the payback falls to 1:15.631, and the 30-minute net is $12,585.55 against $1,548.00. Supply is the dominant use at every parcel in the current data. Rent is never the better 30-minute choice.
+Rent payback still sits between 6:30.362 and 6:56.843 on every parcel, because each rent rate is a flat cash stream near the building's price divided by about 400 seconds. After tuning, the supply bonus is 5% of sale price at level 0. On the cart alone, rent pays back faster (6:32.728 versus 19:47.097) and is ahead after 30 minutes ($1,548.00 versus $285.00). Once the pizza shop is staffed, supply's extra income is $2.0274/s against rent's $1.10/s, the payback is 4:32.270, and the 30-minute net is $3,097.32 against $1,548.00.
 
-Raising Orchard rent from $1.10/s to the rate that matches today's supply payback on the cart was also simulated. The exact match is $1.310083/s. Rounded to $1.31/s, the re-simulated payback is 5:29.771 and the 30-minute net is $1,926.00, still short of supply's $2,461.20. That change also does nothing for the two-shop gap. It is not the recommendation.
+## Applied tuning
 
-## Proposed tuning
+Hire prices stay at $30, $55, and $80. The $20 first-sale bonus and the $35 first-hire bonus stay. Hire 1 is still paid by the first cup.
 
-Leave the hire prices at $30, $55, and $80. Leave the $20 first-sale bonus and the $35 first-hire bonus. Hire 1 is supposed to be paid by the first cup.
+Value, Standard, and Premium multipliers stay. The idle forecast still matches the simulation.
 
-Leave the Value, Standard, and Premium multipliers. The idle forecast already matches the simulation. Premium is the best idle cycle by a small margin and the best tapping strategy by a wide one, because tapping ignores the demand cut. A lower premium price would not create a real three-way choice while those handmade sales keep the premium price.
-
-Change the supply bonus in `supply()` from `0.18 + 0.09 * level` to `0.05 + 0.025 * level`.
-
-The level-0 half of that change was re-simulated on the real sale loop, with the upgrade term left at 0.09 and the level left at 0, so only the base moved from 0.18 to 0.05.
+`supply()` now uses `0.05 + 0.025 * level`. `node tests/balance.cjs` re-simulated that live constant on the real sale loop.
 
 | State | Rent extra $/s | Rent payback | Rent 30-min net | Supply extra $/s | Supply payback | Supply 30-min net |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -114,6 +110,4 @@ The level-0 half of that change was re-simulated on the real sale loop, with the
 | Station's two firms | 290 | 6:43.449 | $405,000.00 | 1811.175 | 1:22.544 | $3,110,615.00 |
 | Skyline's two firms | 8300 | 6:30.362 | $11,700,000.00 | 11459.925 | 6:01.259 | $16,487,865.00 |
 
-On the first parcel, rent becomes the better choice while only the coffee cart is open, and supply becomes the better choice once the pizza shop is staffed. That is a real City Hall decision. Harbor's supply payback moves from 0:57.727 to 3:27.816. Skyline's two uses land within half a minute of each other. Station Row still favors supply, at 1:22.544 against 6:43.449, so one global bonus cannot make every parcel a tie. The 0.05 base is the change that fixes the opening choice without copying supply's current payout onto the rent rates.
-
-The upgrade step is the other half of the same ratio, 0.09 to 0.025. It was not bought in the re-simulation. At the measured coffee-and-pizza profit of $40.548/s, today's first upgrade adds about $3.649/s and the proposed step would add about $1.014/s. Leaving 0.09 in place would let the first upgrade put back more bonus than the new base, which would erase the cart-versus-pizza choice on Orchard Lane.
+On the first parcel, rent is the better choice while only the coffee cart is open, and supply is the better choice once the pizza shop is staffed. Harbor's supply payback is 3:27.816. Skyline's two uses land within half a minute of each other. Station Row still favors supply, at 1:22.544 against 6:43.449. The upgrade step is 0.025, so the first upgrade cannot put back more bonus than the new base.

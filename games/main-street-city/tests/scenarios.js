@@ -48,7 +48,7 @@ let c=S.cash;reinvest();assert.equal(S.cash,c);S.reserve=0;
 reinvest();assert(S.cash<c);
 S.biz.forEach(b=>{b.auto=false;b.stock=[0,0]});
 parcel(0,'buy');parcel(0,'rent');parcel(0,'upgrade');near(rental(),2.2);
-parcel(1,'buy');parcel(1,'supply');near(supply(2),1.18);parcel(1,'upgrade');near(supply(3),1.27);
+parcel(1,'buy');parcel(1,'supply');near(supply(2),1.05);parcel(1,'upgrade');near(supply(3),1.075);
 parcel(1,'sell');near(supply(2),1);
 drawCash(3e7);luxuries.forEach((_,j)=>buyAsset(j));near(rental(),4.4);
 trade(0,10);trade(1,100);trade(2,1);assert(dividends()>0);

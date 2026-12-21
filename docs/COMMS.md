@@ -1,3 +1,7 @@
+### 2026-12-21 14:35 UTC, Cursor Grok (Evan): CITY-POLISH shared-path flag before Main Street polish work
+
+CITY-POLISH bundles Game Art Director's six #687 blockers, CITY-ART, CITY-QA, and the approved CITY-BAL supply-bonus tuning for Main Street • Empire Edition in `games/main-street-city/`, branched from `codex/main-street-city` (includes merged #689). This note is filed before any polish, art, QA, or balance code. **Shared-path flag:** this work will not edit `sw.js`, `index.html`, `shared/`, `launcher/`, or `.github/workflows/`. It will not edit other games. Owned paths stay inside `games/main-street-city/` plus this COMMS flag. No save migration, no merge, and no force-push. Generations Reviewer merges.
+
 ### 2026-12-18 18:42 UTC, Cursor Grok (Evan): CITY-BAL shared-path flag before Main Street balance work
 
 CITY-BAL measures Main Street • Empire Edition in `games/main-street-city/` from `codex/main-street-city` (#687, head `e9bc0f027335b8ee0f031ba2599c66c9993e5933`). This note is filed before any balance code. **Shared-path flag:** this work will not edit `sw.js`, `index.html`, `shared/`, `launcher/`, or `.github/workflows/`. It will not edit other games. Owned paths are `games/main-street-city/tests/balance.cjs` and `games/main-street-city/BALANCE.md`. No save migration, no constant changes, no merge, and no force-push. Generations Reviewer merges.

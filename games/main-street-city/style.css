@@ -3,6 +3,7 @@
 body{margin:0;background:#f5f3ed;color:#1b3333;font:14px/1.42 system-ui,Arial,sans-serif;--ink:#1b3333;--green:#087b5b;--soft:#e1f4e9;--line:#dedfd5;--brick:#bb4d2c}
 button,input,select{font:inherit;color:inherit}
 button,select{cursor:pointer;border:1px solid #d9ded6;background:#fffefa;border-radius:9px;padding:9px 13px;font-weight:650;transition:background .15s}
+button{min-height:44px;min-width:44px}
 button:hover:enabled{filter:brightness(.96);border-color:#79988d}
 button:active:enabled{transform:translateY(1px)}
 button:disabled{cursor:default;opacity:.52}
@@ -14,7 +15,8 @@ button:focus-visible{outline:3px solid #e19543}
 .split{justify-content:space-between}
 .wrap{flex-wrap:wrap}
 .push{margin-left:auto}
-header{background:#173533;color:#fff;padding:14px max(3%,(100vw - 1340px)/2);gap:12px}
+header{background:#173533;color:#fff;padding:10px max(3%,(100vw - 1340px)/2);gap:12px}
+header button{min-height:44px;min-width:44px}
 header button{background:#284744;border-color:#43625d;color:white}
 header button:hover:enabled{background:#375d54}
 h1,h2,h3,h4,p{margin:0}
@@ -23,14 +25,14 @@ h1{font-size:26px;line-height:1.08}
 h2{font-size:26px}
 h3{font-size:17px;letter-spacing:-.35px}
 h4{font-size:15px}
-p{line-height:1.55;color:#526864;font-size:13px}
-small{display:block;font-size:12px;color:#627671}
-.label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;font-weight:800;color:#647671}
+p{line-height:1.55;color:#3f524d;font-size:13px}
+small{display:block;font-size:12px;color:#4b5e59}
+.label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;font-weight:800;color:#4b5e59}
 .logo{height:40px;width:40px}
 .coin{color:#fed98e}
 header .label{color:#b5d3c7;letter-spacing:2px;font-size:9px}
 main{width:min(94%,1340px);margin:auto;padding-bottom:22px}
-.stats{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;margin:20px 0;gap:12px}
+.stats{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;margin:6px 0;gap:6px;min-height:72px}
 .stats>div{padding:0 20px;border-left:1px solid #d1d6cd}
 .stats>div:first-child{border:none;padding:0}
 .stats b{font-size:clamp(20px,2vw,30px);letter-spacing:-1px;line-height:1.26;display:block;font-variant-numeric:tabular-nums}
@@ -48,12 +50,12 @@ main{width:min(94%,1340px);margin:auto;padding-bottom:22px}
 .tile{border-radius:10px;display:grid;place-items:center;width:39px;height:39px;flex:none;font-size:22px;background:#f4f2e9}
 .shop .tile{background:var(--tint)}
 .shop.lock .tile{filter:grayscale(.7);opacity:.65}
-.shop.lock b{color:#73817f}
+.shop.lock b{color:#4b5e59}
 .pill{display:inline-block;font-size:11px;font-weight:700;border-radius:20px;background:var(--soft);color:#096346;padding:4px 9px;white-space:nowrap}
 .orange{background:#fff0d5;color:#9c5317}
 .scene{position:relative;background:#bbdfeb;overflow:hidden}
-.scene svg{display:block;width:100%}
-.scene .status{position:absolute;top:12px;left:12px;background:#fffdf1e6;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:750}
+.scene svg{display:block;width:100%;height:auto;max-height:136px;object-fit:contain;object-position:center}
+.scene .status{position:absolute;top:8px;left:8px;background:#fffdf1e6;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:750;z-index:2;max-width:46%}
 .scene .cashpop{position:absolute;top:53%;left:51%;animation:rise 1s ease-out forwards;color:white;font-weight:900;text-shadow:0 2px 5px #0e513f;font-size:23px;pointer-events:none}
 @keyframes rise{to{opacity:0;transform:translateY(-60px)}
 }
@@ -67,11 +69,11 @@ to{transform:translateX(910px)}
 .bob{animation:bob 1s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-3px)}
 }
-nav{border-bottom:1px solid var(--line);gap:0;padding:0 10px;overflow:auto}
-nav button{border-radius:0;border:none;background:none;padding:12px 13px;border-bottom:3px solid transparent;color:#69807a;font-size:13px;white-space:nowrap}
+nav{border-bottom:1px solid var(--line);gap:0;padding:0 10px;overflow:hidden;min-height:45px}
+nav button{border-radius:0;border:none;background:none;padding:12px 13px;border-bottom:3px solid transparent;color:#4b5e59;font-size:13px;white-space:nowrap;min-width:44px}
 nav .active{color:var(--green);border-color:var(--green)}
 .tasks{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
-.task{background:#faf9f4;border:1px solid #e2e3da;border-radius:12px;padding:12px;min-width:0}
+.task{background:#faf9f4;border:1px solid #e2e3da;border-radius:12px;padding:12px;min-width:0;min-height:214px}
 .task.slow{border-color:#e3ac66;background:#fff9ee}
 .task strong{font-size:21px;letter-spacing:-.6px}
 .task button{width:100%;font-size:13px;padding:10px 3px}
@@ -82,7 +84,9 @@ nav .active{color:var(--green);border-color:var(--green)}
 .meter{height:7px;background:#e4e9df;border-radius:8px;overflow:hidden;margin:10px 0}
 .meter i{display:block;height:100%;background:#15956c;border-radius:8px;transition:width .2s}
 .slow .meter i{background:#da8e40}
-.note{background:#eff3ed;padding:12px 13px;border-radius:9px;color:#39564f;font-size:13px;line-height:1.55}
+.note{background:#eff3ed;padding:12px 13px;border-radius:9px;color:#39564f;font-size:13px;line-height:1.55;min-height:80px}
+#projects{min-height:310px}
+#links{min-height:181px}
 .note b{color:#0c644e}
 .sep{height:1px;background:var(--line);margin:14px 0}
 .entry{display:flex;gap:11px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
@@ -97,8 +101,8 @@ nav .active{color:var(--green);border-color:var(--green)}
 .challenge .meter i{background:#80e7b7}
 .challenge h3,.goal h3{margin:8px 0}
 .goal{background:#fff3d6;border-color:#eedeba}
-.goal p{color:#6f583a}
-.goal .label{color:#93602a}
+.goal p{color:#4b5e59}
+.goal .label{color:#4b5e59}
 .price{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:10px 0}
 .price button{font-size:11px;padding:9px 2px}
 .price .active{background:var(--soft);color:var(--green);border-color:#92c9ae}
@@ -106,7 +110,11 @@ nav .active{color:var(--green);border-color:var(--green)}
 .feed{font-size:12px;color:#48605b;border-top:1px solid #e3e5db;padding:9px 0}
 .feed:first-child{border:0}
 .smallbtn{font-size:12px;padding:7px 10px}
-footer{margin:15px 0;font-size:11px;color:#6b7b78}
+footer{margin:15px 0;font-size:11px;color:#4b5e59}
+#news{min-height:92px;max-height:92px;overflow:auto}
+#body{min-height:560px}
+#flashwhy{margin-top:6px;max-width:220px}
+body.modal-open{overflow:hidden}
 dialog{color:inherit;width:min(490px,94vw);max-height:88vh;overflow:auto;padding:22px}
 dialog::backdrop{background:#0b242396;backdrop-filter:blur(4px)}
 dialog p{margin:11px 0}
@@ -133,7 +141,7 @@ nav button{padding:11px 9px}
 .shop{min-width:170px}
 .left .pad,.left .goal{display:none}
 .left .stack{gap:0}
-.stats{margin:14px 0}
+.stats{margin:8px 0}
 .stack{gap:10px}
 .pad{padding:14px}
 }
@@ -146,15 +154,18 @@ h2{font-size:22px}
 header .label{display:none}
 .grid{display:flex;flex-direction:column}
 .grid>*{width:100%}
-.stats{grid-template-columns:1fr 1fr;gap:10px}
+.grid>.stack:not(.rightcol){order:-1}
+.stats{grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
 .stats>div{padding:0 10px}
 .stats>div:nth-child(odd){border:none;padding:0}
 .stats small{font-size:11px}
-.stats b{font-size:23px}
+.stats b{font-size:20px}
+.stats>div{padding:0 6px}
 .pad{padding:12px}
 .shops{padding:4px}
-.shop{min-width:155px;padding:7px 5px}
-.scene .status{font-size:10px;top:6px;left:6px}
+.shop{min-width:148px;padding:6px 5px;min-height:44px}
+.scene svg{max-height:108px}
+.scene .status{font-size:10px;top:6px;left:6px;position:absolute;display:block;margin:0;max-width:48%}
 .tasks{gap:5px}
 .task{padding:7px}
 .task .tile{font-size:19px;width:27px;height:27px}
@@ -169,7 +180,9 @@ header .label{display:none}
 .entry>div{min-width:130px}
 .entry .tile{display:none}
 .row,.split{gap:6px}
-.note{font-size:12px}
+.note{font-size:12px;min-height:112px}
+#projects{min-height:280px}
+#links{min-height:151px}
 .rightcol{grid-template-columns:1fr}
 .price button{font-size:13px}
 main{width:95%}
@@ -177,16 +190,15 @@ nav{padding:0 3px}
 nav button{font-size:12px;padding:11px 8px}
 .mobilegoal{display:block!important}
 .mini{font-size:11px}
-.scene svg{width:115%;margin-left:-7.5%}
+.scene svg{width:100%;height:auto;margin-left:0;max-height:108px}
 }
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}
 }
 
 
-.quick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:0 0 16px}
+.quick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:0 0 8px}
 .quick button{font-size:13px;min-height:44px}
-button{min-height:40px}
 #dlg.city{width:min(824px,96vw);max-height:92dvh}
 .citytop{padding:8px 0}
 .citynav{display:grid;grid-template-columns:repeat(6,1fr);padding:0;gap:4px;margin-bottom:14px}
@@ -204,19 +216,30 @@ button{min-height:40px}
 .parkicon{font-size:45px;margin:auto}
 .districtMap button.vacant{background:#e4e8da;color:#566a60}
 @media(max-width:780px){
-.quick{grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px}
+.quick{display:flex;overflow:auto;gap:5px;margin-bottom:6px}
+.quick button{flex:0 0 auto;min-width:44px;padding:6px 10px}
 .quick button{padding:5px 1px;font-size:12px}
 header{flex-wrap:wrap}
 header .logo,header .push.warm{display:none}
 header button:nth-of-type(2){margin-left:auto}
-header button{min-height:44px;padding:6px}
+header button{min-height:44px;min-width:44px;padding:6px}
 .citynav{grid-template-columns:repeat(3,1fr)}
 .citycards,.districtMap{grid-template-columns:1fr 1fr}
 .districtMap{gap:10px;padding:6px}
 .city .card .row{flex-wrap:wrap}
 .city .card button{flex:1 0 27%}
 dialog{padding:13px}
-button{min-height:44px}
+button{min-height:44px;min-width:44px}
+}
+@media(max-width:420px){
+.scene{display:flex;flex-direction:column}
+.scene .status{position:static;display:block;margin:4px 8px 6px;max-width:none;align-self:flex-start}
+}
+@media(max-width:360px){
+nav#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 2px}
+nav#tabs button{padding:10px 2px;font-size:11px;min-width:0;white-space:normal}
+.note{min-height:120px}
+#projects{min-height:300px}
 }
 @media(max-width:550px){
 .citycards{grid-template-columns:1fr}

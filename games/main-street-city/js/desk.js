@@ -1,14 +1,40 @@
+let modalScrollY = 0;
+function lockModalScroll() {
+    if (typeof window === 'undefined' || !document.body) return;
+    if (document.body.classList && document.body.classList.contains('modal-open')) return;
+    modalScrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+    document.body.classList.add('modal-open');
+    document.body.style.top = '-' + modalScrollY + 'px';
+    document.body.style.position = 'fixed';
+    document.body.style.width = '100%';
+    if (document.documentElement) document.documentElement.style.overflow = 'hidden';
+}
+function unlockModalScroll() {
+    if (typeof window === 'undefined' || !document.body) return;
+    document.body.classList.remove('modal-open');
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.width = '';
+    if (document.documentElement) document.documentElement.style.overflow = '';
+    window.scrollTo(0, modalScrollY);
+}
 function modal(title, body, id = '') {
     $('dlg').classList.remove('city');
     panelName = id;
     $('dlg').innerHTML = '<h2>' + title + '</h2>' + body + '<button onclick="closeDlg()">Return to city</button>';
-    if (!$('dlg').open) $('dlg').showModal();
+    if (!$('dlg').open) {
+        lockModalScroll();
+        $('dlg').showModal();
+    }
 }
 function closeDlg() {
     panelName = '';
     $('dlg').close();
 }
-$('dlg').onclose = ()=>panelName = '';
+$('dlg').onclose = ()=>{
+    panelName = '';
+    unlockModalScroll();
+};
 function offer(i, rush) {
     let b = biz(i), d = D[i], pace = max(calc(i, Infinity).flow, d.speed * .65), qty = ceil(max(6, pace * (rush ? 84 : 42)) * (1 + min(1, S.won * .025))), reward = ceil(qty * d.price * 1.85 ** b.level * (rush ? 1.4 : .6));
     return {
