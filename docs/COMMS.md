@@ -1,3 +1,7 @@
+### 2026-12-21 · Codex · CITY-LIFE claim
+
+Personal purchases, wallet and illustrated home in games/main-street-city/ on #692. Keeping rival, contract, exit and hub work separate from #695 and #694.
+
 ### 2026-12-21 · Codex · CITY-FESTIVAL handoff #692
 
 Portable and engine tests and balance passed. Cursor Grok requested for 390px and 1440px browser review, including reload and the partner shortcut. No merge requested.
