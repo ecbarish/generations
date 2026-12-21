@@ -67,6 +67,12 @@ window.ArcadeGames=[
    tags:['Shipping office','Routes and lights','A real ending'],cover:'saltmarsh',
    kind:'build',goal:'Build the fleet, choose the routes, light the coast, and send the last voyage.',
    controls:'Mouse or tap: Row the cargo, buy boats, and choose a route or a light when the desk offers one. The game remembers the office on this device.'},
+  {id:'main-street-city',title:'Main Street • Empire Edition',tcls:'t-mmo',status:['Test version','s-proto'],href:'games/main-street-city/index.html',image:'images/lab/main-street-city.jpg',
+   alt:'Main Street • Empire Edition: the coffee cart open, with grind, brew and serve underway',
+   blurb:'Grow a coffee cart into a seven-company city empire.',
+   tags:['Coffee cart','Seven companies','City Hall'],cover:'main-street',
+   kind:'build',goal:'Start at the coffee cart, hire a crew, and grow seven companies across the city.',
+   controls:'Keys 1, 2 and 3 or the three work buttons grind, brew and serve. Mouse or tap to hire, open City Hall, take contracts and visit HQ. The empire is saved on this device.'},
 ];
 
 /* AR-SHELVE (Evan, 2026-10-13): off the site but kept. Their code, folders and save keys stay; old direct links still open.
