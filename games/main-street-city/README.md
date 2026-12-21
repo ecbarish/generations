@@ -54,6 +54,7 @@ This creates disposable profiles and PNGs at 390 and 1440 pixels. Inspect the sc
 | CITY-QA | tests/browser.cjs, screenshots and review comments | Run both widths. Verify keyboard, modal scrolling, touch controls and save reload. Record reproducible issues before changing gameplay. |
 | CITY-BAL | New tests/balance.cjs and BALANCE.md | Time the first three hires, second storefront and first parcel without grants. Compare pricing and supply vs rent. Propose tuning with numbers. |
 | CITY-ART | js/street.js and a new tests/art-check.cjs | Distinct silhouettes for seven industries at four tiers. Keep IDs, staffing cues and reduced motion. Capture before and after. |
+| CITY-DEPTH-1 | Rival bids, employee events, mid/late progression | (claimed: Grok, 2026-12-21) Contested contract bids, named staff events, parcel synergy, rival pressure/negotiate/buyout, and three exit paths. |
 
 Follow-up design options include finite shipments with a buffer, rival bids for contracts, and events for individual employees. Coordinate before changing shared state or formulas.
 
