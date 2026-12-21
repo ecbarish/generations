@@ -134,4 +134,34 @@ exitEmpire('sale');
 assert.equal(S.legacy, 'sale');
 assert(S.prestige > 0);
 assert.equal(read(JSON.stringify(S)).legacy, 'sale');
+
+// An incoming bid must never replace an accepted order or pay a partner quota early.
+S.cash = 1e12;
+biz(1).owned = true;
+S.won = 2;
+S.order = {
+  i: 0,
+  qty: 10,
+  reward: 100,
+  stars: 2,
+  done: 10,
+  end: 0,
+  partner: { i: 1, qty: 8, done: 3 }
+};
+const held = JSON.stringify(S.order);
+offers = [offer(0, false), offer(0, true)];
+placeBid(0, 'undercut');
+assert.equal(JSON.stringify(S.order), held);
+accept(0);
+assert.equal(JSON.stringify(S.order), held);
+const starsBefore = S.stars, cashBefore = S.cash, wonBefore = S.won;
+sell(0, 5, 1);
+assert(S.order);
+assert.equal(S.order.done, 10);
+assert.equal(S.stars, starsBefore);
+sell(1, 5, 1);
+assert.equal(S.order, null);
+assert.equal(S.stars, starsBefore + 2);
+assert.equal(S.won, wonBefore + 1);
+assert(S.cash > cashBefore);
 }

@@ -49,6 +49,11 @@ function offer(i, rush) {
 let offers = [];
 function board() {
     let o = S.order, i = cur().owned ? S.selected : 0;
+    if (o && o.partner) {
+        modal('Street festival', '<p>Complete both deliveries for ' + money(o.reward) + ' + ' + o.stars + ' ★. A rival bid cannot replace this accepted order.</p><p>' + D[o.i].name + ' · ' + num(o.done) + ' / ' + num(o.qty) + '</p><p>' + D[o.partner.i].name + ' · ' + num(o.partner.done) + ' / ' + num(o.partner.qty) + '</p><button onclick="cancelOrder()">Cancel festival order</button>', 'festival');
+        paint();
+        return;
+    }
     if (o) {
         modal(D[o.i].client, '<p>' + D[o.i].name + ' · ' + money(o.reward) + ' + ' + o.stars + ' ★</p><p id=live></p><button class=primary onclick="closeDlg();selectShop(' + o.i + ')">Visit business</button><button onclick="cancelOrder()">Cancel order</button>', 'contract');
         paint();
@@ -61,6 +66,24 @@ function board() {
     modal('Contract desk', '<p><b>' + D[i].client + '</b> · ' + D[i].name + '</p><p>Sales after acceptance count toward this order. Keep all normal profits. Complete it to earn the bonus. Select a different business to see its offers.</p>' + offers.map((v, j)=>bidCard(v, j, !!j)).join('') + '<p>Rush timers continue while away. No penalty for missing a deadline.</p>', 'contract');
 }
 function accept(j) {
+    if (offers[j] && offers[j].partner) {
+        advance(now());
+        if (S.order) return;
+        const o = offers[j];
+        S.order = {
+            ...o,
+            partner: {
+                ...o.partner
+            },
+            done: 0,
+            end: 0
+        };
+        log('Street festival · ' + D[o.i].name + ' + ' + D[o.partner.i].name);
+        closeDlg();
+        paint();
+        save();
+        return;
+    }
     placeBid(j, 'hold');
 }
 function cancelOrder() {
