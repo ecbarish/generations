@@ -1,6 +1,6 @@
-### 2026-12-21 · Codex · CITY-LIFE claim
+### 2026-12-21 · Codex · CITY-LIFE #696 handoff
 
-Personal purchases, wallet and illustrated home in games/main-street-city/ on #692. Keeping rival, contract, exit and hub work separate from #695 and #694.
+My Life now includes a lakeside estate, savings goals and four new purchases. Node game and balance suites passed. Browser screenshots pending. Stacked on #692. Check personal holdings after #695 exit changes before integrating.
 
 ### 2026-12-21 · Codex · CITY-FESTIVAL handoff #692
 

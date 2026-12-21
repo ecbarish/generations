@@ -11,7 +11,11 @@ const luxuries = [
   ['🏡','Garden cottage',6000,'Add 10% to staff productivity.'],
   ['🚘','Vintage coupe',65000,'Raise demand by 15%.'],
   ['⛵','Lake house',950000,'Double rental income.'],
-  ['✈️','Executive jet',18000000,'Add 20% to sale value.']
+  ['✈️','Executive jet',18000000,'Add 20% to sale value.'],
+  ['🛠️','Backyard workshop',1800,'Save 15% on equipment before rounding.'],
+  ['🚤','Sport boat',225000,'Host client outings. Save 20% on advertising.'],
+  ['🏙️','Skyline penthouse',4200000,'Save 15% on opening extra locations.'],
+  ['🛥️','Private yacht',45000000,'Host leadership retreats. Save 25% on manager hires.']
 ];
 const stocks = [
   ['Pine Utilities','PNE',12,.08,0.0008],
@@ -164,10 +168,12 @@ function drawCash(amount){
   finishDeal();
 }
 function buyAsset(j){
+  if(!Number.isInteger(j)||!luxuries[j])return;
   const cost=luxuries[j][2];
   advance(now());
   if(hasAsset(j)||S.city.wallet<cost)return;
   S.city.wallet-=cost;S.city.assets.push(j);
+  if(S.city.goal===j)delete S.city.goal;
   log('Personal purchase • '+luxuries[j][1]);finishDeal();
 }
 function trade(j,count){
@@ -189,7 +195,8 @@ function validateEmpire(s,integer,valid,arr){
   const c=s.city;
   if(!c||![c.wallet,c.market,c.dividends,c.rental,c.withdrawn].every(v=>valid(v))||
     typeof c.listed!=='boolean'||!arr(c.shares,3,n=>integer(n))||
-    !Array.isArray(c.assets)||c.assets.length>5||!c.assets.every(j=>integer(j,4))||
+    !Array.isArray(c.assets)||new Set(c.assets).size!==c.assets.length||!c.assets.every(j=>integer(j,luxuries.length-1))||
+    (c.goal!=null&&(!integer(c.goal,luxuries.length-1)||c.assets.includes(c.goal)))||
     !arr(c.land,4,x=>arr(x,2,n=>integer(n,3))&&(x[0]>=2||!x[1])))throw Error('Invalid holdings');
   s.biz.forEach((b,i)=>{
     if(!integer(b.pay,2)||typeof b.wonRival!=='boolean'||!integer(b.loyalty,4)||

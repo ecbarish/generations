@@ -91,6 +91,8 @@ The live order is "Where we are" and "Up next" above. These notes stay as the re
 
 ## Session log (newest first; one or two lines each)
 
+- 2026-12-21 · Codex · #696 adds Lake Norman personal wealth goals and permanent purchase perks. Browser review pending.
+
 - 2026-12-21 · Codex · #692 adds two-shop festival contracts. Node scenarios and balance passed. Browser checks pending.
 
 - **2026-12-21, Grok (Cursor cloud), #687:** Main Street • Empire Edition is now v0.3.1. You start at the coffee cart and grow seven companies. Pull request 690 adds distinct storefronts, phone and desktop layout fixes, and the tuned supply bonus. Recorded for [#687](https://github.com/ecbarish/generations/pull/687) (742bc4d2), which includes [#689](https://github.com/ecbarish/generations/pull/689) and [#690](https://github.com/ecbarish/generations/pull/690). The header reads v0.3.1. New saves use `mainstreet-empire-3`. The game stays outside the launcher. DEVELOPMENT-PATH has no row that names CITY-01, CITY-BAL, CITY-POLISH or #687, so nothing is ticked there. MS0.1, MS0.2 and MS0.3 stay open.
