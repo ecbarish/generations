@@ -430,7 +430,18 @@ const initial = ()=>({
         news: [],
         cycle: 0,
         built: 0,
-        project: null
+        project: null,
+        reputation: 0,
+        momentumUntil: 0,
+        event: null,
+        eventReady: 0,
+        legacy: '',
+        parcelSpec: [
+            0,
+            0,
+            0,
+            0
+        ]
     });
 let S = initial(), tab = 0, dirty = true, last = now(), toastid, away = '', pending = null, panelName = '', paused = false;
 const biz = (i)=>S.biz[i], cur = ()=>biz(S.selected), owned = ()=>S.biz.filter((b)=>b.owned).length, managers = ()=>S.biz.filter((b)=>b.manager).length, team = ()=>sum(S.biz.map((b)=>sum(b.staff))) + managers(), locations = ()=>sum(S.biz.map((b)=>b.owned ? b.locations : 0)), full = (b)=>b.staff.every((x)=>x > 0);

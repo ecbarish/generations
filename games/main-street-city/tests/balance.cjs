@@ -21,6 +21,7 @@ const scripts = [
   'js/desk.js',
   'js/saves.js',
   'js/city.js',
+  'js/depth.js',
   'js/99-boot.js'
 ];
 

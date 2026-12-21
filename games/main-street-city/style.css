@@ -85,6 +85,7 @@ nav .active{color:var(--green);border-color:var(--green)}
 .meter i{display:block;height:100%;background:#15956c;border-radius:8px;transition:width .2s}
 .slow .meter i{background:#da8e40}
 .note{background:#eff3ed;padding:12px 13px;border-radius:9px;color:#39564f;font-size:13px;line-height:1.55;min-height:80px}
+.note.compact{min-height:0;padding:10px 12px}
 #projects{min-height:310px}
 #links{min-height:181px}
 .note b{color:#0c644e}
@@ -122,6 +123,8 @@ dialog h3{margin-top:15px}
 dialog button{width:100%;margin-top:10px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;background:#173533;color:white;box-shadow:0 4px 24px #0014;padding:13px 19px;z-index:10;border-radius:12px;pointer-events:none;max-width:92%;width:max-content}
 #toast:empty{display:none}
+#staffcue{position:fixed;left:50%;transform:translateX(-50%);bottom:72px;z-index:9;min-height:44px;min-width:44px;max-width:92%;background:#173533;color:#fff;border-color:#43625d;padding:10px 16px}
+#staffcue[hidden]{display:none}
 input{width:100%;padding:10px;border-radius:8px;border:1px solid #bccdc2}
 .wide{grid-column:1/-1}
 

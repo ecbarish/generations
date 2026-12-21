@@ -152,7 +152,7 @@ function paint() {
         $('openShop').disabled = i > tally || S.cash < d.cost;
     }
     projectCard();
-    let o = S.order, card = o ? '<div class=label>Active · ' + D[o.i].name + '</div><h3>' + D[o.i].client + '</h3><p id=orderline></p><div class=meter><i id=orderbar></i></div><b class=coin>' + money(o.reward) + ' + ' + o.stars + ' ★</b><button class="full warm" onclick="board()">Manage order</button>' : '<div class=label>Contract desk</div><h3>Earn research stars</h3><p>Fill a client order for extra cash and permanent upgrades.</p><button class="full warm" onclick="board()">Choose a contract →</button>';
+    let o = S.order, card = o && o.partner ? '<div class=label>Joint contract</div><h3>Street festival</h3><p id=orderline></p><div class=meter><i id=orderbar></i></div><p id=partnerline></p><b class=coin>' + money(o.reward) + ' + ' + o.stars + ' ★</b><button class="full warm" onclick="board()">Manage festival</button>' : o ? '<div class=label>Active · ' + D[o.i].name + '</div><h3>' + D[o.i].client + '</h3><p id=orderline></p><div class=meter><i id=orderbar></i></div><b class=coin>' + money(o.reward) + ' + ' + o.stars + ' ★</b><button class="full warm" onclick="board()">Manage order</button>' : '<div class=label>Contract desk</div><h3>Earn research stars</h3><p>Fill a client order for extra cash and permanent upgrades.</p><button class="full warm" onclick="board()">Choose a contract →</button>';
     if ($('contract').dataset.key !== card) {
         $('contract').innerHTML = card;
         $('contract').dataset.key = card;
@@ -160,6 +160,7 @@ function paint() {
     if (o) {
         $('orderline').textContent = num(o.done) + ' / ' + num(o.qty) + ' · ' + (o.end ? sec(max(0, ceil((o.end - t) / 1000))) + ' left' : 'No deadline');
         $('orderbar').style.width = 100 * o.done / o.qty + '%';
+        if (o.partner && $('partnerline')) $('partnerline').textContent = D[o.partner.i].name + ' · ' + num(o.partner.done) + ' / ' + num(o.partner.qty);
     }
     if (dirty) {
         let next = goals.find((g, k)=>!S.claimed.includes(k)), g = next ? '<div class=label>Next milestone</div><h3>' + next[0] + '</h3><p>' + next[1] + '</p><b>+' + money(next[3]) + ' bonus</b>' : '<h3>All milestones complete</h3>';
