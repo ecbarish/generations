@@ -50,6 +50,12 @@ function read(data) {
     if (s.eventReady == null) s.eventReady = 0;
     if (s.legacy == null) s.legacy = '';
     if (s.event === undefined) s.event = null;
+    if (s.eventHist == null || typeof s.eventHist !== 'object') s.eventHist = { worker: '', type: '' };
+    if (s.eventHist.worker == null) s.eventHist.worker = '';
+    if (s.eventHist.type == null) s.eventHist.type = '';
+    if (s.eventTurn == null) s.eventTurn = 0;
+    if (s.hireSerial == null) s.hireSerial = 0;
+    if (!Array.isArray(s.departed)) s.departed = [];
     if (!Array.isArray(s.parcelSpec) || s.parcelSpec.length !== 4) s.parcelSpec = [0, 0, 0, 0];
     if (!integer(s.reputation, 12) || !valid(s.momentumUntil) || !valid(s.eventReady) || typeof s.legacy !== 'string' || ![
         '',
@@ -57,7 +63,8 @@ function read(data) {
         'franchise',
         'family'
     ].includes(s.legacy) || !arr(s.parcelSpec, 4, (v)=>integer(v, 1))) throw Error();
-    if (s.event && (typeof s.event !== 'object' || typeof s.event.id !== 'string' || !integer(s.event.i, 6) || !integer(s.event.j, 2) || !integer(s.event.k, 500))) throw Error();
+    if (typeof s.eventHist.worker !== 'string' || typeof s.eventHist.type !== 'string' || !integer(s.eventTurn, 1e9) || !integer(s.hireSerial, 1e9) || s.departed.length > 80 || !s.departed.every((u)=>typeof u === 'string')) throw Error();
+    if (s.event && (typeof s.event !== 'object' || typeof s.event.id !== 'string' || !integer(s.event.i, 6) || !integer(s.event.j, 2) || !integer(s.event.k, 500) || (s.event.uid != null && typeof s.event.uid !== 'string'))) throw Error();
     s.biz = x.biz.map((old, i)=>{
         let b = {
             ...fresh(i),
@@ -69,10 +76,20 @@ function read(data) {
             b.pulse,
             b.ready
         ].every((v)=>valid(v)) || i === 0 && !b.owned || i && b.owned && !x.biz[i - 1].owned) throw Error();
+        if (b.learnUntil == null) b.learnUntil = 0;
+        if (!valid(b.learnUntil)) throw Error();
         return b;
     });
     if (!integer(s.built, 4) || s.project && (!civic[s.built] || !arr(s.project, civic[s.built][2].length, (v)=>valid(v)))) throw Error();
     validateEmpire(s, integer, valid, arr);
+    s.departed = s.departed.filter((u)=>typeof u === 'string').slice(0, 80);
+    if (s.event) {
+        const crew = s.biz[s.event.i] && s.biz[s.event.i].people[s.event.j];
+        const worker = crew && crew[s.event.k];
+        const uid = worker && worker.uid;
+        if (!worker || (s.event.uid && uid && s.event.uid !== uid) || (uid && s.departed.includes(uid)) || (s.event.uid && s.departed.includes(s.event.uid))) s.event = null;
+        else if (uid) s.event.uid = uid;
+    }
     let o = s.order;
     if (o && (!integer(o.i, 6) || !s.biz[o.i].owned || ![
         o.qty,

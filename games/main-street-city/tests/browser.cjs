@@ -18,7 +18,52 @@ const assert=require('node:assert/strict');
         await page.screenshot({path:'city-'+width+'-'+label+'.png',fullPage:true});
       };
       await take('start');
+      const grindBox = await page.locator('#w0').boundingBox();
+      assert(grindBox && grindBox.y + grindBox.height <= 900, 'Grind beans must stay above the fold');
       for(const id of ['w0','w1','w2','h0'])await page.locator('#'+id).click();
+      const beforeCue = await page.evaluate(() => {
+        const grind = document.querySelector('#w0').getBoundingClientRect();
+        return { x: grind.x, y: grind.y };
+      });
+      await page.evaluate(() => { S.won = Math.max(1, S.won); S.eventReady = 0; maybeStaffEvent(); paintStaffCue(); });
+      const afterCue = await page.evaluate(() => {
+        const grind = document.querySelector('#w0').getBoundingClientRect();
+        return { x: grind.x, y: grind.y };
+      });
+      assert(Math.abs(afterCue.x - beforeCue.x) <= 2 && Math.abs(afterCue.y - beforeCue.y) <= 2, 'layout shift from staff cue exceeded 2px');
+      await page.evaluate(() => { S.event = null; paintStaffCue(); });
+      const tapTargets = await page.evaluate(() => [...document.querySelectorAll('button')].filter(btn => !btn.hidden && btn.offsetParent !== null).map(btn => {
+        const r = btn.getBoundingClientRect();
+        return { id: btn.id || btn.textContent.trim().slice(0, 24), w: r.width, h: r.height };
+      }));
+      assert(tapTargets.every(t => t.w >= 44 && t.h >= 44), 'tap target under 44px: ' + JSON.stringify(tapTargets.filter(t => t.w < 44 || t.h < 44)));
+      const contrastOk = await page.evaluate(() => {
+        function lum(c) {
+          const m = c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+          if (!m) return 0;
+          const rgb = [m[1], m[2], m[3]].map(v => {
+            const n = Number(v) / 255;
+            return n <= 0.03928 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
+          });
+          return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+        }
+        function ratio(a, b) {
+          const L1 = lum(a), L2 = lum(b);
+          return (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+        }
+        const samples = [...document.querySelectorAll('button, h1, h2, h3, .label, #w0')].slice(0, 24);
+        return samples.every(el => {
+          const style = getComputedStyle(el);
+          let bg = style.backgroundColor;
+          let node = el;
+          while (node && (bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent')) {
+            node = node.parentElement;
+            bg = node ? getComputedStyle(node).backgroundColor : 'rgb(255,255,255)';
+          }
+          return ratio(style.color, bg) >= 4.5;
+        });
+      });
+      assert(contrastOk, 'contrast below 4.5:1');
       await page.getByRole('button',{name:/City map/}).first().click();
       await take('map');
       for(const label of ['People','Property','Rivals','Exchange','My life']){
@@ -38,9 +83,15 @@ const assert=require('node:assert/strict');
       await page.getByRole('button',{name:/Contracts/}).click();
       await page.locator('dialog').evaluate(d=>d.scrollTop=d.scrollHeight);
       await take('rival-bid');
+      const bidText = await page.locator('dialog').innerText();
+      assert(bidText.includes('Win chance') && bidText.includes('expected value') && bidText.includes('Margin versus volume'));
       await page.keyboard.press('Escape');
       await page.evaluate(()=>{S.event=null;S.eventReady=0;maybeStaffEvent();paintStaffCue()});
+      const cueBox = await page.locator('#staffcue').boundingBox();
+      assert(cueBox && cueBox.width >= 44 && cueBox.height >= 44);
       await page.locator('#staffcue').click();
+      const eventText = await page.locator('dialog').innerText();
+      assert(/\$\d/.test(eventText) && eventText.includes('Spark') && eventText.includes('Street reputation'));
       await take('employee-event');
       await page.keyboard.press('Escape');
       await page.getByRole('button',{name:/Property/}).first().click();

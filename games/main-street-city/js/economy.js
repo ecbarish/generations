@@ -1,6 +1,6 @@
 function calc(i, t = now(), mode = biz(i).mode) {
     let b = biz(i), d = D[i], boost = (j)=>b.manager && b.spec === j && b.pulse > t ? 2 : 1;
-    let speed = d.speed * b.locations * (1 + .15 * S.tech[0]) * (b.manager ? 1.25 : 1) * (b.manager && b.spec === 0 ? 1.35 : 1) * boost(0) * ([
+    let speed = d.speed * b.locations * (1 + .15 * S.tech[0]) * (b.manager ? 1.25 : 1) * (b.manager && b.spec === 0 ? 1.35 : 1) * boost(0) * (b.learnUntil > t ? .85 : 1) * ([
         1,
         3,
         6
@@ -199,6 +199,7 @@ function advance(to) {
         end,
         S.boostUntil,
         ...S.biz.map((b)=>b.pulse),
+        ...S.biz.map((b)=>b.learnUntil),
         S.order?.end
     ].filter((n)=>n > t && n <= end).sort((a, b)=>a - b);
     for (let n of cuts){
@@ -239,7 +240,7 @@ function transact(type, j = 0) {
     advance(now());
     let i = S.selected, b = cur(), d = D[i], msg = '';
     if (type === 'open') {
-        if (b.owned || !biz(i - 1)?.owned || !spend(d.cost)) return;
+        if (b.owned || !biz(i - 1)?.owned || !spend(shopOpenCost(i))) return;
         b.owned = true;
         tab = 0;
         msg = d.name + ' opened!';
