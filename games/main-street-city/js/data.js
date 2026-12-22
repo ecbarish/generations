@@ -403,7 +403,8 @@ const fresh = (i)=>({
         spec: 0,
         pulse: 0,
         ready: 0,
-        autoAt: 0
+        autoAt: 0,
+        learnUntil: 0
     });
 const initial = ()=>({
         city: founder(),
@@ -435,6 +436,13 @@ const initial = ()=>({
         momentumUntil: 0,
         event: null,
         eventReady: 0,
+        eventHist: {
+            worker: '',
+            type: ''
+        },
+        eventTurn: 0,
+        hireSerial: 0,
+        departed: [],
         legacy: '',
         parcelSpec: [
             0,

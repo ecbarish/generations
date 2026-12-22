@@ -59,7 +59,7 @@ function renderBody() {
         [...tabHost.querySelectorAll('button')].forEach((btn, j)=>btn.className = tab === j ? 'active' : '');
     }
     if (!b.owned) {
-        out = `<div class=label>Purchase price</div><h2>${money(d.cost)}</h2><div class=meter><i id=acq></i></div><p id=needed></p>` + row(d.icon, d.client, 'Contract unlocked with this business.') + row('👥', 'First team · ' + money(sum(d.hire)), 'One employee per job before research discounts. Income is an estimate.') + row('↗', 'Starting profit · ' + money(calc(i, Infinity).price * d.speed * (hasAsset(1) ? 1.1 : 1) * .93 * ([
+        out = `<div class=label>Purchase price</div><h2>${money(shopOpenCost(i))}</h2><div class=meter><i id=acq></i></div><p id=needed></p>` + row(d.icon, d.client, 'Contract unlocked with this business.') + row('👥', 'First team · ' + money(sum(d.hire)), 'One employee per job before research discounts. Income is an estimate.') + row('↗', 'Starting profit · ' + money(calc(i, Infinity).price * d.speed * (hasAsset(1) ? 1.1 : 1) * .93 * ([
             1,
             3,
             6
@@ -105,10 +105,10 @@ function paint() {
     ][tally];
     $('stars').textContent = S.stars + ' ★';
     $('details').textContent = b.owned ? 'Tier ' + (b.level + 1) + ' · ' + money(a.price) + ' per sale' : 'New investment';
-    $('rate').textContent = b.owned ? money(a.profit) + '/s' : money(d.cost);
+    $('rate').textContent = b.owned ? money(a.profit) + '/s' : money(shopOpenCost(i));
     $('autotext').textContent = b.owned ? 'This shop idle · empire ' + money(empireIdle) + '/s' : 'To open';
     D.forEach((q, k)=>{
-        $('biz' + k).textContent = biz(k).owned ? full(biz(k)) ? money(calc(k).profit) + '/s · ' + biz(k).locations + ' sites' : 'Owner operated' : k === tally ? S.cash >= q.cost ? 'Ready to open' : money(q.cost) + ' to open' : 'Locked · ' + money(q.cost);
+        $('biz' + k).textContent = biz(k).owned ? full(biz(k)) ? money(calc(k).profit) + '/s · ' + biz(k).locations + ' sites' : 'Owner operated' : k === tally ? S.cash >= shopOpenCost(k) ? 'Ready to open' : money(shopOpenCost(k)) + ' to open' : 'Locked · ' + money(shopOpenCost(k));
     });
     if (b.owned) {
         $('forecast').innerHTML = range.map((j)=>{
@@ -147,9 +147,9 @@ function paint() {
         }
         document.querySelectorAll('[data-cost]').forEach((el)=>el.disabled = S.cash < Number(el.dataset.cost));
     } else {
-        $('acq').style.width = min(100, 100 * S.cash / d.cost) + '%';
-        $('needed').textContent = i > tally ? 'Open ' + D[i - 1].name + ' first.' : S.cash < d.cost ? money(d.cost - S.cash) + ' more needed.' : 'You can afford this business.';
-        $('openShop').disabled = i > tally || S.cash < d.cost;
+        $('acq').style.width = min(100, 100 * S.cash / shopOpenCost(i)) + '%';
+        $('needed').textContent = i > tally ? 'Open ' + D[i - 1].name + ' first.' : S.cash < shopOpenCost(i) ? money(shopOpenCost(i) - S.cash) + ' more needed.' : 'You can afford this business.';
+        $('openShop').disabled = i > tally || S.cash < shopOpenCost(i);
     }
     projectCard();
     let o = S.order, card = o && o.partner ? '<div class=label>Joint contract</div><h3>Street festival</h3><p id=orderline></p><div class=meter><i id=orderbar></i></div><p id=partnerline></p><b class=coin>' + money(o.reward) + ' + ' + o.stars + ' ★</b><button class="full warm" onclick="board()">Manage festival</button>' : o ? '<div class=label>Active · ' + D[o.i].name + '</div><h3>' + D[o.i].client + '</h3><p id=orderline></p><div class=meter><i id=orderbar></i></div><b class=coin>' + money(o.reward) + ' + ' + o.stars + ' ★</b><button class="full warm" onclick="board()">Manage order</button>' : '<div class=label>Contract desk</div><h3>Earn research stars</h3><p>Fill a client order for extra cash and permanent upgrades.</p><button class="full warm" onclick="board()">Choose a contract →</button>';
@@ -164,7 +164,7 @@ function paint() {
     }
     if (dirty) {
         let next = goals.find((g, k)=>!S.claimed.includes(k)), g = next ? '<div class=label>Next milestone</div><h3>' + next[0] + '</h3><p>' + next[1] + '</p><b>+' + money(next[3]) + ' bonus</b>' : '<h3>All milestones complete</h3>';
-        if (tally < 7) g += '<div class=sep></div><small>Next · ' + D[tally].name + ' · ' + money(D[tally].cost) + '</small><div class=meter><i class=nextbar></i></div>';
+        if (tally < 7) g += '<div class=sep></div><small>Next · ' + D[tally].name + ' · ' + money(shopOpenCost(tally)) + '</small><div class=meter><i class=nextbar></i></div>';
         $('goal').innerHTML = g;
         $('mobilegoal').innerHTML = g;
         $('news').replaceChildren();
@@ -176,6 +176,6 @@ function paint() {
         });
         dirty = false;
     }
-    if (tally < 7) document.querySelectorAll('.nextbar').forEach((el)=>el.style.width = min(100, 100 * S.cash / D[tally].cost) + '%');
+    if (tally < 7) document.querySelectorAll('.nextbar').forEach((el)=>el.style.width = min(100, 100 * S.cash / shopOpenCost(tally)) + '%');
     if (panelName === 'contract' && $('live')) $('live').textContent = o ? $('orderline').textContent : 'Order closed. Reopen the contract desk for a new order.';
 }

@@ -28,10 +28,14 @@ function founder(){
 function department(){
   return {people:[[],[],[]],pay:1,wonRival:false,loyalty:0,deal:0,pressureUntil:0};
 }
-function person(i,j,k){
+function personName(i,j,k){
   const id=i*47+j*7+k*29;
-  const label=names[id%16]+' '+surnames[(floor(id/16)+id)%16]+(k>=256?' '+(1+floor(k/256)):'');
-  return {name:label,grade:0,trained:0,spark:0};
+  return names[id%16]+' '+surnames[(floor(id/16)+id)%16]+(k>=256?' '+(1+floor(k/256)):'');
+}
+function person(i,j,k,state){
+  const bag=state||S;
+  bag.hireSerial=(bag.hireSerial||0)+1;
+  return {name:personName(i,j,k),grade:0,trained:0,spark:0,uid:i+'-'+j+'-'+bag.hireSerial};
 }
 function syncTeam(i){
   const b=biz(i);
@@ -94,7 +98,10 @@ function marketShare(i,mode=biz(i).mode){
   const negotiated=b.deal>=2?.06:0;
   return max(.24,min(.96,.72+(.08*(1-mode))+.035*b.marketing+.045*b.level+.045*b.loyalty+negotiated-pressure));
 }
-function acquisition(i){return ceil(D[i].price*(220+35*i)*(1+.25*biz(i).level))}
+function acquisition(i){
+  const base=ceil(D[i].price*(220+35*i)*(1+.25*biz(i).level));
+  return (S.reputation||0)>=3?ceil(base*.95):base;
+}
 function rivalOpen(i){return biz(i).owned&&full(biz(i))&&biz(i).sold>=50}
 function rivalPressureOpen(i){return biz(i).owned&&full(biz(i))&&biz(i).sold>=20&&!biz(i).wonRival}
 function rivalTalkOpen(i){return biz(i).owned&&full(biz(i))&&biz(i).sold>=35&&biz(i).loyalty>=2&&!biz(i).wonRival}
@@ -232,12 +239,13 @@ function validateEmpire(s,integer,valid,arr){
     if(!integer(b.deal,3)||!valid(b.pressureUntil))throw Error('Invalid rival deal');
     b.people.forEach((crew,j)=>{
       if(crew.length>b.staff[j])throw Error('Too many staff');
-      while(crew.length<b.staff[j])crew.push(person(i,j,crew.length));
+      while(crew.length<b.staff[j])crew.push(person(i,j,crew.length,s));
       crew.forEach((p,k)=>{
         if(!integer(p.grade,2)||!integer(p.trained,3)||p.grade>p.trained)throw Error('Invalid training');
         if(p.spark==null)p.spark=0;
         if(!integer(p.spark,2))throw Error('Invalid staff spark');
-        p.name=person(i,j,k).name;
+        if(p.uid==null||typeof p.uid!=='string'||!p.uid)p.uid=i+'-'+j+'-slot-'+k;
+        p.name=personName(i,j,k);
       });
     });
   });
