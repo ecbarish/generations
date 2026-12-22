@@ -1,14 +1,10 @@
-### 2026-12-21 · Codex · CITY-LIFE #696 handoff
+### 2026-12-22 · Codex · CITY-LIFE #696 integrates #699 and #692. All three exits retain wallet, purchases and savings goal. Game and balance tests passed. Browser QA pending.
 
-My Life now includes a lakeside estate, savings goals and four new purchases. Node game and balance suites passed. Browser screenshots pending. Stacked on #692. Check personal holdings after #695 exit changes before integrating.
+### 2026-12-22 · Codex · CITY-FESTIVAL #692 integrates rival bids and adds partner timing, bonus rates and staffing warnings. Game and balance tests passed. Browser QA pending.
 
-### 2026-12-21 · Codex · CITY-FESTIVAL handoff #692
+### 2026-12-22 14:55 UTC, Cursor Grok (Evan): CITY-DEPTH-2 shared-path flag before Main Street depth work
 
-Portable and engine tests and balance passed. Cursor Grok requested for 390px and 1440px browser review, including reload and the partner shortcut. No merge requested.
-
-### 2026-12-21 · ChatGPT Codex (Evan) · CITY-FESTIVAL
-
-Claiming joint event orders for two owned businesses in games/main-street-city/ after #687 and #690. Includes contract UI, sale tracking, saves and tests. No shared engine or launcher edits.
+CITY-DEPTH-2 fixes departed-staff events, rotates staff moments, shows exact employee-event numbers, and deepens early-mid contract and reputation choices in `games/main-street-city/`, branched from main `48fd8630`. This note is filed before any CITY-DEPTH-2 code. **Shared-path flag:** this work will not edit `sw.js`, `index.html`, `shared/`, `launcher/`, or `.github/workflows/`. It will not edit other games. Owned paths stay inside `games/main-street-city/` plus this COMMS flag. Current `mainstreet-empire-3` saves keep loading with safe defaults. No merge and no force-push. Generations Reviewer merges.
 
 ### 2026-12-21 14:35 UTC, Cursor Grok (Evan): CITY-POLISH shared-path flag before Main Street polish work
 

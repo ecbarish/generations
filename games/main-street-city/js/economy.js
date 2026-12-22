@@ -1,6 +1,6 @@
 function calc(i, t = now(), mode = biz(i).mode) {
     let b = biz(i), d = D[i], boost = (j)=>b.manager && b.spec === j && b.pulse > t ? 2 : 1;
-    let speed = d.speed * b.locations * (1 + .15 * S.tech[0]) * (b.manager ? 1.25 : 1) * (b.manager && b.spec === 0 ? 1.35 : 1) * boost(0) * ([
+    let speed = d.speed * b.locations * (1 + .15 * S.tech[0]) * (b.manager ? 1.25 : 1) * (b.manager && b.spec === 0 ? 1.35 : 1) * boost(0) * (b.learnUntil > t ? .85 : 1) * ([
         1,
         3,
         6
@@ -12,8 +12,8 @@ function calc(i, t = now(), mode = biz(i).mode) {
     ][mode] * (1 + .2 * S.tech[1]) * (b.manager && b.spec === 1 ? 1.35 : 1) * boost(1) * ([
         2,
         5
-    ].includes(i) && link(i - 1) ? 1.3 : 1);
-    let price = (S.city.listed ? .85 : 1) * supply(i) * (hasAsset(4) ? 1.2 : 1) * (1 - wageRate(b)) * d.price * (1 + .15 * S.built) * (1 + .12 * b.marketing) * 1.85 ** b.level * (1 + .25 * S.prestige) * [
+    ].includes(i) && link(i - 1) ? 1.3 : 1) * (1 + .01 * (S.reputation || 0)) * (S.legacy === 'franchise' ? 1.06 : 1);
+    let price = (S.city.listed ? .85 : 1) * supply(i) * (1 + parcelPair(i)) * (hasAsset(4) ? 1.2 : 1) * (1 - wageRate(b)) * d.price * (1 + .15 * S.built) * (1 + .12 * b.marketing) * 1.85 ** b.level * (1 + .25 * S.prestige) * (S.legacy === 'family' ? 1.05 : 1) * (S.legacy === 'sale' ? 1.02 : 1) * [
         .73,
         1,
         1.48
@@ -159,15 +159,19 @@ function sell(i, n, value) {
     S.totalEarned += cash;
     civicSale(i, n);
     let o = S.order;
-    const part = o?.i === i ? o : o?.partner?.i === i ? o.partner : null;
+    const part = o && o.i === i ? o : o && o.partner && o.partner.i === i ? o.partner : null;
     if (part) {
         part.done = min(part.qty, part.done + n);
         if (o.done + 1e-6 >= o.qty && (!o.partner || o.partner.done + 1e-6 >= o.partner.qty)) {
             S.cash += o.reward;
             S.stars += o.stars;
             S.won++;
+            if (o.contested) {
+                S.reputation = min(12, (S.reputation || 0) + 1);
+                S.momentumUntil = now() + 90000;
+            }
             S.order = null;
-            let m = (o.partner ? "Street festival" : D[i].client) + ' delivered! +' + money(o.reward) + ' · +' + o.stars + ' ★';
+            let m = (o.partner ? 'Street festival' : D[i].client) + ' delivered! +' + money(o.reward) + ' · +' + o.stars + ' ★' + (o.contested ? ' · street momentum' : '');
             log(m);
             toast(m);
         }
@@ -195,6 +199,7 @@ function advance(to) {
         end,
         S.boostUntil,
         ...S.biz.map((b)=>b.pulse),
+        ...S.biz.map((b)=>b.learnUntil),
         S.order?.end
     ].filter((n)=>n > t && n <= end).sort((a, b)=>a - b);
     for (let n of cuts){
@@ -235,7 +240,7 @@ function transact(type, j = 0) {
     advance(now());
     let i = S.selected, b = cur(), d = D[i], msg = '';
     if (type === 'open') {
-        if (b.owned || !biz(i - 1)?.owned || !spend(d.cost)) return;
+        if (b.owned || !biz(i - 1)?.owned || !spend(shopOpenCost(i))) return;
         b.owned = true;
         tab = 0;
         msg = d.name + ' opened!';

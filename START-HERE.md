@@ -91,10 +91,11 @@ The live order is "Where we are" and "Up next" above. These notes stay as the re
 
 ## Session log (newest first; one or two lines each)
 
-- 2026-12-21 · Codex · #696 adds Lake Norman personal wealth goals and permanent purchase perks. Browser review pending.
+- 2026-12-22 · Codex · CITY-LIFE #696 integrates #699 and #692. All three exits retain wallet, purchases and savings goal. Game and balance tests passed. Browser QA pending.
+- 2026-12-22 · Codex · CITY-FESTIVAL #692 integrates rival bids and adds partner timing, bonus rates and staffing warnings. Game and balance tests passed. Browser QA pending.
 
-- 2026-12-21 · Codex · #692 adds two-shop festival contracts. Node scenarios and balance passed. Browser checks pending.
-
+- **2026-12-21, Grok (Cursor cloud), CITY-HUB (#694):** Main Street • Empire Edition is on the Lab. The card opens `games/main-street-city/`, shows a real coffee-cart play thumbnail, and keeps Play at least 44px on a 390px phone. The game folder itself is unchanged.
+- **2026-12-21, Grok (Cursor cloud), #695:** Main Street • Empire Edition is now v0.3.2. After the first standing order, rival firms bid on later contracts, named staff bring moments with real choices, supply routes can specialize, rivals can be pressed or bought out, and selling the empire offers three exit paths. Recorded for [#695](https://github.com/ecbarish/generations/pull/695) (526a6758). The header reads v0.3.2. New saves still use `mainstreet-empire-3`. The game stays outside the launcher. DEVELOPMENT-PATH has no row that names CITY-DEPTH-1 or #695, so nothing is ticked there. MS0.1, MS0.2 and MS0.3 stay open.
 - **2026-12-21, Grok (Cursor cloud), #687:** Main Street • Empire Edition is now v0.3.1. You start at the coffee cart and grow seven companies. Pull request 690 adds distinct storefronts, phone and desktop layout fixes, and the tuned supply bonus. Recorded for [#687](https://github.com/ecbarish/generations/pull/687) (742bc4d2), which includes [#689](https://github.com/ecbarish/generations/pull/689) and [#690](https://github.com/ecbarish/generations/pull/690). The header reads v0.3.1. New saves use `mainstreet-empire-3`. The game stays outside the launcher. DEVELOPMENT-PATH has no row that names CITY-01, CITY-BAL, CITY-POLISH or #687, so nothing is ticked there. MS0.1, MS0.2 and MS0.3 stay open.
 - **2026-12-18, Codex, CITY-01 (#687):** Main Street Empire Edition is a separate prototype in games/main-street-city. Node simulations passed. Browser screenshots and review pending.
 

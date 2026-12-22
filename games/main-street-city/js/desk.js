@@ -56,16 +56,37 @@ function festivalLine(part){
     const pace=left<1e-6?'Delivered':flow>0?'About '+sec(ceil(left/flow))+' at current pace':'Needs manual sales or staff';
     return D[part.i].name+' · '+num(Math.floor(part.done+1e-6))+' / '+num(part.qty)+' · '+pace;
 }
+// Travel time is shared. Compare the slower quota, never the sum of both.
+function festivalPlan(o,t=now()){
+    const legs=[o,o.partner].map(p=>{
+        const left=max(0,p.qty-p.done), {flow,slow}=calc(p.i,t);
+        const seconds=left<1e-6?0:flow>0?left/flow:Infinity;
+        const need=slow===3?'increase demand':'staff or work “'+D[p.i].jobs[slow]+'”';
+        return {seconds,help:D[p.i].name+' · '+need};
+    });
+    const seconds=max(...legs.map(l=>l.seconds));
+    const blockers=legs.filter(l=>!Number.isFinite(l.seconds));
+    return {seconds, label:blockers.length?'Manual help needed · '+blockers.map(l=>l.help).join(' / '):
+        seconds?'About '+sec(ceil(seconds))+' idle · '+money(o.reward*60/seconds)+' bonus/min':'Delivered'};
+}
+function festivalChoices(i){
+    const t=now();
+    return D.flatMap((d,j)=>{
+        if(i===j||!biz(j).owned)return [];
+        const o=festivalOffer(i,j);
+        return [{j,reward:o.reward,...festivalPlan(o,t)}];
+    }).sort((a,b)=>a.seconds-b.seconds||b.reward-a.reward);
+}
 function festivalMenu(i){
     if(owned()<2)return '<p>Open a second business to supply the street festival together.</p>';
-    return '<div class=note><b>🎪 Street festival · No deadline</b><p>Pair '+D[i].name+' with another shop. Keep your profits and earn two stars plus both standing bonuses when both deliveries arrive.</p>'+
-      D.map((d,j)=>j===i||!biz(j).owned?'':'<button onclick="previewFestival('+i+','+j+')">'+d.icon+' Partner with '+d.name+'</button>').join('')+'</div>';
+    return '<div class=note><b>🎪 Street festival · No deadline</b><p>Team up with '+D[i].name+' for both bonuses and two stars. Fastest pairs first. Estimates use current staffing and demand.</p>'+
+      festivalChoices(i).map(({j,reward,label})=>'<button onclick="previewFestival('+i+','+j+')">'+D[j].icon+' Partner with '+D[j].name+' · '+money(reward)+'<br><small>'+label+'</small></button>').join('')+'</div>';
 }
 function previewFestival(i,j){
     if(S.order||i===j||!biz(i)?.owned||!biz(j)?.owned)return;
     const o=festivalOffer(i,j);
     offers=[o];
-    modal('🎪 Street festival','<p>Both shops can deliver at the same time. Only new sales count. You can work the counters yourself or let staff finish while you’re away.</p>'+
+    modal('🎪 Street festival','<p>Both shops can deliver at the same time. Only new sales count. You can work the counters yourself or let staff finish while you’re away.</p><b>'+festivalPlan(o).label+'</b>'+
         [o,o.partner].map(p=>'<p class=note>'+festivalLine(p)+'</p>').join('')+
         '<button class=primary onclick="accept(0)">Supply festival · '+money(o.reward)+' + 2 ★</button><button onclick="board()">Back to offers</button>');
 }
@@ -88,20 +109,28 @@ function board() {
         offer(i, false),
         offer(i, true)
     ];
-    modal('Contract desk', '<p><b>' + D[i].client + '</b> · ' + D[i].name + '</p><p>Sales after acceptance count toward this order. Keep all normal profits. Complete it to earn the bonus. Select a different business to see its offers.</p>' + festivalMenu(i) + offers.map((v, j)=>'<div class=note style="margin-top:10px"><b>' + (j ? 'Rush delivery · 75 seconds' : 'Standing order · No deadline') + '</b><p>Sell ' + num(v.qty) + ' units · ' + (j ? 'Need ' + (v.qty / 75).toFixed(2) + '/s' : 'No time pressure') + '<br>Current idle pace ' + calc(i).flow.toFixed(2) + '/s.</p><button class="primary" onclick="accept(' + j + ')">Accept · ' + money(v.reward) + ' + ' + v.stars + ' ★</button></div>').join('') + '<p>Rush timers continue while away. No penalty for missing a deadline.</p>');
+    modal('Contract desk', '<p><b>' + D[i].client + '</b> · ' + D[i].name + '</p><p>Sales after acceptance count toward this order. Keep all normal profits. Complete it to earn the bonus. Select a different business to see its offers.</p>' + streetStandingLine() + festivalMenu(i) + offers.map((v, j)=>bidCard(v, j, !!j)).join('') + '<p>Rush timers continue while away. No penalty for missing a deadline.</p>', 'contract');
 }
 function accept(j) {
-    advance(now());
-    if (S.order) return;
-    let o = offers[j];
-    S.order = {
-        ...o,
-        end: j ? now() + 75000 : 0
-    };
-    log(o.partner ? 'Street festival · '+D[o.i].name+' + '+D[o.partner.i].name : 'Accepted ' + D[o.i].client + ' · ' + o.qty + ' units');
-    closeDlg();
-    paint();
-    save();
+    if (offers[j] && offers[j].partner) {
+        advance(now());
+        if (S.order) return;
+        const o = offers[j];
+        S.order = {
+            ...o,
+            partner: {
+                ...o.partner
+            },
+            done: 0,
+            end: 0
+        };
+        log('Street festival · ' + D[o.i].name + ' + ' + D[o.partner.i].name);
+        closeDlg();
+        paint();
+        save();
+        return;
+    }
+    placeBid(j, 'hold');
 }
 function cancelOrder() {
     if (S.order && confirm('Cancel the active contract? Your regular earnings stay.')) {
@@ -114,7 +143,7 @@ function cancelOrder() {
 }
 function hq() {
     let n = floor(Math.sqrt(S.earned / 1e7));
-    modal('Headquarters', '<p>City projects · ' + S.built + '/4 completed (+' + S.built * 15 + '% base profit). Work on a city project alongside a contract. The same sales count toward both.</p>' + '<p><b>' + S.stars + ' ★ available</b> · ' + S.won + ' contracts completed. Research applies to all businesses and survives an empire sale.</p>' + research.map(([name, desc], j)=>row('★', name + ' · ' + S.tech[j] + '/5', desc, S.tech[j] === 5 ? '<small>Max</small>' : '<button style="width:auto" onclick="study(' + j + ')" ' + (S.stars < S.tech[j] + 1 ? 'disabled' : '') + '>' + (1 + S.tech[j]) + ' ★</button>')).join('') + '<button onclick="milestones()">Milestones · ' + S.claimed.length + '/16</button><div class=sep></div><h3>Sell the empire</h3><p>Investor points · ' + S.prestige + ' (+' + 25 * S.prestige + '% profit)<br>Reach $10M in sales this run. Each new point adds 25% to all future sale values.</p><button class=dark onclick="sellAll()" ' + (!n ? 'disabled' : '') + '>Sell for ' + n + ' investor points</button>');
+    modal('Headquarters', '<p>City projects · ' + S.built + '/4 completed (+' + S.built * 15 + '% base profit). Work on a city project alongside a contract. The same sales count toward both.</p>' + '<p><b>' + S.stars + ' ★ available</b> · ' + S.won + ' contracts completed. Research applies to all businesses and survives an empire sale.</p>' + research.map(([name, desc], j)=>row('★', name + ' · ' + S.tech[j] + '/5', desc, S.tech[j] === 5 ? '<small>Max</small>' : '<button style="width:auto" onclick="study(' + j + ')" ' + (S.stars < S.tech[j] + 1 ? 'disabled' : '') + '>' + (1 + S.tech[j]) + ' ★</button>')).join('') + '<button onclick="milestones()">Milestones · ' + S.claimed.length + '/16</button><div class=sep></div><h3>Sell the empire</h3><p>Investor points · ' + S.prestige + ' (+' + 25 * S.prestige + '% profit)<br>Reach $10M in sales this run. Each exit keeps a different comeback perk.<br>Street reputation · ' + (S.reputation || 0) + ' · ' + streetStanding().name + (S.legacy ? ' · Last exit: ' + S.legacy : '') + '</p><p>' + streetStanding().detail + '</p><button class=dark onclick="sellAll()" ' + (!n ? 'disabled' : '') + '>Strategic Sale · ' + n + ' investor points · +2% sale value next run</button><button class=dark onclick="exitEmpire(\'franchise\')" ' + (!n ? 'disabled' : '') + '>Franchise IPO · fewer points · +6% demand next run</button><button class=dark onclick="exitEmpire(\'family\')" ' + (!n ? 'disabled' : '') + '>Family Holding · $400 start · +5% sale value</button>');
 }
 function study(j) {
     advance(now());
@@ -129,29 +158,7 @@ function milestones() {
     modal('Milestones', goals.map(([n, d, f, r], j)=>row(S.claimed.includes(j) ? '✓' : '·', n, d, '<b>' + money(r) + '</b>')).join(''));
 }
 function sellAll() {
-    advance(now());
-    let gain = floor(Math.sqrt(S.earned / 1e7));
-    if (!gain || !confirm('Sell all firms and start again? Cash, contracts, staff, upgrades and milestones reset. Keep your personal wallet, purchases, completed projects, research, stars and investor points. Company land and shares reset.')) return;
-    S = {
-        ...initial(),
-        tech: S.tech,
-        stars: S.stars,
-        won: S.won,
-        prestige: S.prestige + gain,
-        totalEarned: S.totalEarned,
-        cycle: S.cycle + 1,
-        built: S.built,
-        city: {
-            ...founder(),
-            wallet: S.city.wallet,
-            assets: S.city.assets
-        }
-    };
-    tab = 0;
-    last = now();
-    log('Empire sold • +' + gain + ' investor points.');
-    closeDlg();
-    refresh();
+    exitEmpire('sale');
 }
 function reserve() {
     modal('Cash reserve', '<p>Managers never spend below this amount. Your manual purchases can still use it.</p><input id=reserveval type=number min=0 value="' + S.reserve + '"><button class=primary onclick="setReserve()">Set reserve</button>');

@@ -92,6 +92,18 @@ hq();milestones();menu();reserve();
 // Festival quotas are independent. Surplus from one cannot fill the other.
 {
   const before=JSON.stringify(S);
+  const choices=festivalChoices(0);
+  assert.equal(choices.length,6);
+  assert(choices.every((v,j)=>!j||v.seconds>=choices[j-1].seconds));
+  const pair=festivalOffer(0,1);
+  near(festivalPlan(pair).seconds,Math.max(pair.qty/calc(0).flow,pair.partner.qty/calc(1).flow));
+  const savedCrew=biz(1).people[1], count=biz(1).staff[1];
+  biz(1).people[1]=[];biz(1).staff[1]=0;
+  assert.equal(festivalChoices(0).at(-1).j,1);
+  assert(festivalPlan(pair).label.includes(D[1].jobs[1]));
+  pair.partner.done=pair.partner.qty;
+  assert(Number.isFinite(festivalPlan(pair).seconds));
+  biz(1).people[1]=savedCrew;biz(1).staff[1]=count;
   assert(festivalMenu(0).includes('Pizza'));
   previewFestival(0,1);accept(0);board();
   let order=S.order;
@@ -102,6 +114,10 @@ hq();milestones();menu();reserve();
   assert.equal(order.partner.done,order.partner.qty);
   assert.equal(S.stars,stars);
   S=read(JSON.stringify(S));
+  const heldFestival=JSON.stringify(S.order);
+  offers=[offer(0,false),offer(0,true)];
+  placeBid(0,'undercut');
+  assert.equal(JSON.stringify(S.order),heldFestival);
   const broken=JSON.parse(JSON.stringify(S));
   broken.order.partner.i=0;
   assert.throws(()=>read(JSON.stringify(broken)));
@@ -116,6 +132,20 @@ hq();milestones();menu();reserve();
   assert.equal(S.order,null);assert.equal(S.stars,stars+4);
   S=read(before);closeDlg();
 }
+// A pinned savings goal and earlier purchases survive every exit.
+const preExit=JSON.stringify(S);
+for(const path of ['sale','franchise','family']){
+  S=read(preExit);
+  S.city.assets=S.city.assets.filter(j=>j!==8);
+  S.city.goal=8;
+  exitEmpire(path);
+  assert.equal(S.legacy,path);
+  assert.equal(read(JSON.stringify(S)).city.goal,8);
+  assert.equal(wealthGoal(),8);
+  assert(hasAsset(5)&&!hasAsset(8));
+  assert.equal(S.city.wallet,JSON.parse(preExit).city.wallet);
+}
+S=read(preExit);
 let wallet=S.city.wallet;sellAll();
 assert.equal(owned(),1);assert(S.prestige>0);assert.equal(S.tech[0],1);
 assert.equal(S.city.wallet,wallet);assert.equal(S.city.assets.length,luxuries.length);
