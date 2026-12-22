@@ -1,3 +1,7 @@
+### 2026-12-22 14:55 UTC, Cursor Grok (Evan): CITY-DEPTH-2 shared-path flag before Main Street depth work
+
+CITY-DEPTH-2 fixes departed-staff events, rotates staff moments, shows exact employee-event numbers, and deepens early-mid contract and reputation choices in `games/main-street-city/`, branched from main `48fd8630`. This note is filed before any CITY-DEPTH-2 code. **Shared-path flag:** this work will not edit `sw.js`, `index.html`, `shared/`, `launcher/`, or `.github/workflows/`. It will not edit other games. Owned paths stay inside `games/main-street-city/` plus this COMMS flag. Current `mainstreet-empire-3` saves keep loading with safe defaults. No merge and no force-push. Generations Reviewer merges.
+
 ### 2026-12-21 14:35 UTC, Cursor Grok (Evan): CITY-POLISH shared-path flag before Main Street polish work
 
 CITY-POLISH bundles Game Art Director's six #687 blockers, CITY-ART, CITY-QA, and the approved CITY-BAL supply-bonus tuning for Main Street • Empire Edition in `games/main-street-city/`, branched from `codex/main-street-city` (includes merged #689). This note is filed before any polish, art, QA, or balance code. **Shared-path flag:** this work will not edit `sw.js`, `index.html`, `shared/`, `launcher/`, or `.github/workflows/`. It will not edit other games. Owned paths stay inside `games/main-street-city/` plus this COMMS flag. No save migration, no merge, and no force-push. Generations Reviewer merges.

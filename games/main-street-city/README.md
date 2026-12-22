@@ -1,6 +1,6 @@
 # Main Street • Empire Edition
 
-CITY-DEPTH-1 · v0.3.2 · [Merged #695](https://github.com/ecbarish/generations/pull/695)
+CITY-DEPTH-2 · claimed · v0.3.2 · [Merged #695](https://github.com/ecbarish/generations/pull/695)
 
 This is the standalone coffee-cart simulator from Evan's City Edition game. It is separate from the Hearthwick design and has no launcher entry. Open index.html from this folder in the checkout. No build, login or network connection is required. Use a regular browser for automatic local saves. To move a game, export from ☰ and import the JSON on the other device.
 
