@@ -30,6 +30,7 @@ function run(useEngine){
   if(useEngine)vm.runInContext(fs.readFileSync(path.join(__dirname,'../../../shared/engine.js'),'utf8'),context);
   for(let m of bundle.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(m[1],context);
   vm.runInContext(fs.readFileSync(path.join(__dirname,'scenarios.js'),'utf8'),context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'depth-scenarios.js'),'utf8'),context);
   console.log('Passed',useEngine?'shared engine':'portable',actions.size,'button handlers parsed');
 }
 run(false);

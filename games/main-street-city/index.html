@@ -1,7 +1,7 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Main Street • Empire Edition</title>
 <link rel="stylesheet" href="style.css">
 
-<header><svg class=logo viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="#f7cb78"/><path d="M9 18h26v17H9z" fill="#fff7db"/><path d="M6 19l5-11h22l5 11q-4 7-8 0-4 7-8 0-4 7-8 0-4 7-8 0" fill="#1c5348"/><path d="M14 26h7v9h-7zm11 0h6v5h-6" fill="#327665"/></svg><div><h1>Main Street</h1><div class=label>Empire edition · v0.3.1</div></div><button class="push warm" onclick="cityView()">City Hall</button><button onclick="board()">Contracts <span class=coin id=stars></span></button><button onclick="hq()">HQ</button><button onclick="menu()" aria-label="Guide and saves">☰</button></header>
+<header><svg class=logo viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="#f7cb78"/><path d="M9 18h26v17H9z" fill="#fff7db"/><path d="M6 19l5-11h22l5 11q-4 7-8 0-4 7-8 0-4 7-8 0-4 7-8 0" fill="#1c5348"/><path d="M14 26h7v9h-7zm11 0h6v5h-6" fill="#327665"/></svg><div><h1>Main Street</h1><div class=label>Empire edition · v0.3.2</div></div><button class="push warm" onclick="cityView()">City Hall</button><button onclick="board()">Contracts <span class=coin id=stars></span></button><button onclick="hq()">HQ</button><button onclick="menu()" aria-label="Guide and saves">☰</button></header>
 <main>
 <div class=stats><div><span class=label>Cash on hand</span><b class=good id=cash></b><small id=life></small></div><div><span class=label>Idle profit</span><b id=income></b><small id=hour></small></div><div><span class=label>Workforce</span><b id=team></b><small id=mgrs></small></div><div><span class=label>Portfolio</span><b id=count></b><small id=loc></small></div></div>
 <div class="quick">
@@ -18,7 +18,7 @@
 <div class="panel pad"><div class=split><h3>Company news</h3><small id=saveState>Autosave</small></div><div id=news></div></div></div>
 <div class="stack rightcol"><div id=contract class="panel pad challenge"></div><div class="panel pad" id=market></div><div class="panel pad" id=projects></div><div class="panel pad" id=links></div><div class="goal panel pad mobilegoal" style="display:none" id=mobilegoal></div></div>
 </div><footer class=split><span>MAIN STREET &nbsp; / &nbsp; EMPIRE EDITION</span><span>Local save · 8 hours offline</span></footer></main>
-<dialog id=dlg></dialog><div id=toast></div>
+<dialog id=dlg></dialog><div id=toast></div><button id=staffcue hidden onclick="openStaffEvent()">A staff note is waiting</button>
 <script src="../../shared/engine.js"></script>
 <script src="js/empire.js"></script>
 <script src="js/data.js"></script>
@@ -28,5 +28,6 @@
 <script src="js/desk.js"></script>
 <script src="js/saves.js"></script>
 <script src="js/city.js"></script>
+<script src="js/depth.js"></script>
 <script src="js/99-boot.js"></script>
 </html>
