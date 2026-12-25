@@ -46,14 +46,60 @@ function offer(i, rush) {
         end: rush ? now() + 75000 : 0
     };
 }
+// One order slot. Both suppliers work at once, including during offline catch-up.
+function festivalOffer(i,j){
+    const a=offer(i,false), b=offer(j,false);
+    return {...a, partner:{i:j,qty:b.qty,done:0}, stars:2, reward:a.reward+b.reward};
+}
+function festivalLine(part){
+    const left=max(0,part.qty-part.done), flow=calc(part.i).flow;
+    const pace=left<1e-6?'Delivered':flow>0?'About '+sec(ceil(left/flow))+' at current pace':'Needs manual sales or staff';
+    return D[part.i].name+' · '+num(Math.floor(part.done+1e-6))+' / '+num(part.qty)+' · '+pace;
+}
+// Travel time is shared. Compare the slower quota, never the sum of both.
+function festivalPlan(o,t=now()){
+    const legs=[o,o.partner].map(p=>{
+        const left=max(0,p.qty-p.done), {flow,slow}=calc(p.i,t);
+        const seconds=left<1e-6?0:flow>0?left/flow:Infinity;
+        const need=slow===3?'increase demand':'staff or work “'+D[p.i].jobs[slow]+'”';
+        return {seconds,help:D[p.i].name+' · '+need};
+    });
+    const seconds=max(...legs.map(l=>l.seconds));
+    const blockers=legs.filter(l=>!Number.isFinite(l.seconds));
+    return {seconds, label:blockers.length?'Manual help needed · '+blockers.map(l=>l.help).join(' / '):
+        seconds?'About '+sec(ceil(seconds))+' idle · '+money(o.reward*60/seconds)+' bonus/min':'Delivered'};
+}
+function festivalChoices(i){
+    const t=now();
+    return D.flatMap((d,j)=>{
+        if(i===j||!biz(j).owned)return [];
+        const o=festivalOffer(i,j);
+        return [{j,reward:o.reward,...festivalPlan(o,t)}];
+    }).sort((a,b)=>a.seconds-b.seconds||b.reward-a.reward);
+}
+function festivalMenu(i){
+    if(owned()<2)return '<p>Open a second business to supply the street festival together.</p>';
+    return '<div class=note><b>🎪 Street festival · No deadline</b><p>Team up with '+D[i].name+' for both bonuses and two stars. Fastest pairs first. Estimates use current staffing and demand.</p>'+
+      festivalChoices(i).map(({j,reward,label})=>'<button onclick="previewFestival('+i+','+j+')">'+D[j].icon+' Partner with '+D[j].name+' · '+money(reward)+'<br><small>'+label+'</small></button>').join('')+'</div>';
+}
+function previewFestival(i,j){
+    if(S.order||i===j||!biz(i)?.owned||!biz(j)?.owned)return;
+    const o=festivalOffer(i,j);
+    offers=[o];
+    modal('🎪 Street festival','<p>Both shops can deliver at the same time. Only new sales count. You can work the counters yourself or let staff finish while you’re away.</p><b>'+festivalPlan(o).label+'</b>'+
+        [o,o.partner].map(p=>'<p class=note>'+festivalLine(p)+'</p>').join('')+
+        '<button class=primary onclick="accept(0)">Supply festival · '+money(o.reward)+' + 2 ★</button><button onclick="board()">Back to offers</button>');
+}
+function festivalDetails(o){
+    modal('🎪 Street festival','<p>Complete both deliveries for '+money(o.reward)+' + 2 ★. No deadline.</p>'+
+      [o,o.partner].map(p=>'<div class=note><p id="delivery'+p.i+'"></p><button onclick="viewShop('+p.i+')">Visit '+D[p.i].name+'</button></div>').join('')+
+      '<button onclick="cancelOrder()">Cancel festival order</button>','festival');
+    paint();
+}
 let offers = [];
 function board() {
     let o = S.order, i = cur().owned ? S.selected : 0;
-    if (o && o.partner) {
-        modal('Street festival', '<p>Complete both deliveries for ' + money(o.reward) + ' + ' + o.stars + ' ★. A rival bid cannot replace this accepted order.</p><p>' + D[o.i].name + ' · ' + num(o.done) + ' / ' + num(o.qty) + '</p><p>' + D[o.partner.i].name + ' · ' + num(o.partner.done) + ' / ' + num(o.partner.qty) + '</p><button onclick="cancelOrder()">Cancel festival order</button>', 'festival');
-        paint();
-        return;
-    }
+    if(o?.partner)return festivalDetails(o);
     if (o) {
         modal(D[o.i].client, '<p>' + D[o.i].name + ' · ' + money(o.reward) + ' + ' + o.stars + ' ★</p><p id=live></p><button class=primary onclick="closeDlg();selectShop(' + o.i + ')">Visit business</button><button onclick="cancelOrder()">Cancel order</button>', 'contract');
         paint();
@@ -63,7 +109,7 @@ function board() {
         offer(i, false),
         offer(i, true)
     ];
-    modal('Contract desk', '<p><b>' + D[i].client + '</b> · ' + D[i].name + '</p><p>Sales after acceptance count toward this order. Keep all normal profits. Complete it to earn the bonus. Select a different business to see its offers.</p>' + streetStandingLine() + offers.map((v, j)=>bidCard(v, j, !!j)).join('') + '<p>Rush timers continue while away. No penalty for missing a deadline.</p>', 'contract');
+    modal('Contract desk', '<p><b>' + D[i].client + '</b> · ' + D[i].name + '</p><p>Sales after acceptance count toward this order. Keep all normal profits. Complete it to earn the bonus. Select a different business to see its offers.</p>' + streetStandingLine() + festivalMenu(i) + offers.map((v, j)=>bidCard(v, j, !!j)).join('') + '<p>Rush timers continue while away. No penalty for missing a deadline.</p>', 'contract');
 }
 function accept(j) {
     if (offers[j] && offers[j].partner) {

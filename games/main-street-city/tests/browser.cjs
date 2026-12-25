@@ -103,6 +103,15 @@ const assert=require('node:assert/strict');
       await page.locator('dialog').evaluate(d=>d.scrollTop=d.scrollHeight);
       await take('exit-paths');
       await page.keyboard.press('Escape');
+      await page.evaluate(()=>{selectShop(0);board()});
+      await page.getByRole('button',{name:/Partner with Pizza/}).click();
+      await take('festival-offer');
+      await page.getByRole('button',{name:/Supply festival/}).click();
+      await page.reload();
+      await page.getByRole('button',{name:'Manage festival'}).click();
+      await take('festival-progress');
+      await page.locator('dialog').getByRole('button',{name:/Visit Pizza/}).click();
+      assert.equal(await page.evaluate(()=>S.selected),1);
       assert.deepEqual(errors,[]);
       await page.close();
     }
