@@ -130,32 +130,40 @@ function stockView(){
 // The estate reflects owned items, including those kept after an exit.
 function estateScene(){
   const home=hasAsset(3), cottage=hasAsset(1);
-  const windowRow=(x,y,n)=>Array.from({length:n},(_,k)=>`<rect x="${x+18*k}" y="${y}" width="11" height="15" rx="1" fill="#ffdc85" stroke="#314956" stroke-width="2"/>`).join('');
-  const boat=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">
-    <path fill="#fff5de" d="M0 0h92L75 11H14z"/><path fill="#ee7958" d="M6 5h78L74 12H14z"/>
-    <path fill="#e5f5f7" d="M20 0l8-13h26L69 0"/><path fill="#346275" d="M28-3l3-7h21l10 7"/>
-    <path d="M-6 16h78m-52 5h25" stroke="#c4f4e8" stroke-width="2"/></g>`;
+  const ink=STREET_OUT;
+  const windowRow=(x,y,n)=>Array.from({length:n},(_,k)=>'<rect x="'+(x+18*k)+'" y="'+y+'" width="11" height="15" rx="1" fill="'+STREET_LAMP+'" '+ink+'/>').join('');
+  const boat=(x,y,k)=>'<g transform="translate('+x+' '+y+') scale('+k+')">'
+    +'<path fill="'+STREET_CREAM+'" '+ink+' d="M0 0h92L75 11H14z"/>'
+    +'<path fill="'+STREET_SKIN+'" '+ink+' d="M6 5h78L74 12H14z"/>'
+    +'<path fill="'+STREET_PAPER+'" '+ink+' d="M20 0l8-13h26L69 0"/>'
+    +'<path fill="'+STREET_GLASS+'" '+ink+' d="M28-3l3-7h21l10 7"/>'
+    +'<path d="M-6 16h78m-52 5h25" stroke="'+STREET_SKYLINE+'" stroke-width="2"/></g>';
+  const tree=x=>'<g><path d="M'+x+' 86V52" stroke="'+STREET_TIMBER+'" stroke-width="6" '+ink+'/>'
+    +'<path fill="'+STREET_LEAF+'" '+ink+' d="M'+x+' 22l-22 61h9l-13 24h52l-13-24h9z"/></g>';
+  const wall=home?STREET_PAPER:cottage?STREET_PAVE:STREET_SKYLINE;
   return `<svg class="shore" viewBox="0 0 640 184" role="img" aria-label="Lakeside estate with ${S.city.assets.length} purchases">
-    <defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#86bccc"/><stop offset="1" stop-color="#ffcb90"/></linearGradient></defs>
-    <rect width="640" height="120" fill="url(#dusk)"/><circle cx="476" cy="63" r="37" fill="#fff3be"/>
-    <path fill="#799f99" d="M0 70L90 22l80 41 120-23 130 43 145-42 75 18v60H0"/>
-    ${hasAsset(7)?`<path fill="#344e62" d="M539 99V41h25V17h45v82"/>${windowRow(570,24,2)}${windowRow(570,46,2)}${windowRow(570,68,2)}`:''}
-    <path fill="#30615c" d="M0 66Q156 32 315 82T640 69v41H0"/>
-    <path fill="#398d98" d="M0 98h640v86H0z"/><path stroke="#93d4c4" stroke-width="3" d="M360 115h43m81-8h55m-110 18h40m88 43h53m-303-3h77m104-19h43"/>
-    <path fill="#75a15d" d="M0 94L268 78l104 44-90 62H0"/><path fill="#d7b88c" d="M0 143l270-13 45 54H0"/>
-    <path stroke="#754533" stroke-width="8" d="M301 134h105"/>
-    ${[16,47,281,305].map(x=>`<path fill="#164941" d="M${x} 22l-22 61h9l-13 24h52l-13-24h9z"/>`).join('')}
-    <g transform="translate(79 0)"><rect y="74" width="132" height="53" fill="${home?'#fbf1d9':cottage?'#f6ba75':'#b6c4bc'}"/>
-    <path fill="#354a53" d="M-12 78L15 49h102l27 29z"/>${windowRow(12,88,2)}${windowRow(89,88,2)}
-    <path fill="#24505a" d="M55 127V89h23v38"/>
-    ${home?'<path fill="#fcf1d7" d="M27 77V40L66 9l39 31v37"/><path stroke="#274258" stroke-width="7" fill="none" d="M19 43L66 7l47 36"/>'+windowRow(43,43,3):''}
-    ${cottage?'<path stroke="#f9ffef" stroke-width="5" d="M0 82h132M5 82v42m122-42v42"/>':''}</g>
-    ${hasAsset(5)?'<path fill="#ac523e" d="M218 128V87l26-20 27 20v41"/><path fill="#ffdd99" d="M226 128V97h36v31"/>':''}
-    ${hasAsset(0)?'<g transform="translate(26 155)"><circle r="8"/><circle cx="32" r="8"/><path stroke="#f8bd42" stroke-width="6" fill="none" d="M0 0l7-13 9 12h10l6-22h-9"/></g>':''}
-    ${hasAsset(2)?'<path fill="#d5533d" d="M120 158v-17l26-5 14-17h39l18 17 25 6v16"/><path fill="#24495b" d="M155 136l9-13h33l13 13"/><circle cx="145" cy="157" r="11"/><circle cx="219" cy="157" r="11"/>':''}
+    <defs><linearGradient id="lakesky" x2="0" y2="1"><stop stop-color="${STREET_SKY}"/><stop offset="1" stop-color="${STREET_PAPER}"/></linearGradient></defs>
+    <rect width="640" height="120" fill="url(#lakesky)"/><circle cx="78" cy="40" r="28" fill="${STREET_LAMP}" ${ink}/>
+    <path fill="${STREET_SKYLINE}" d="M0 70L90 22l80 41 120-23 130 43 145-42 75 18v60H0"/>
+    ${hasAsset(7)?`<path fill="${STREET_SLATE}" ${ink} d="M539 99V41h25V17h45v82"/>${windowRow(570,24,2)}${windowRow(570,46,2)}${windowRow(570,68,2)}`:''}
+    <path fill="${STREET_LEAF}" d="M0 66Q156 32 315 82T640 69v41H0"/>
+    <path fill="#217e91" d="M0 98h640v86H0z"/><path stroke="${STREET_SKYLINE}" stroke-width="3" d="M360 115h43m81-8h55m-110 18h40m88 43h53m-303-3h77m104-19h43"/>
+    <path fill="${STREET_GRASS}" d="M0 94L268 78l104 44-90 62H0"/><path fill="${STREET_PAVE}" d="M0 143l270-13 45 54H0"/>
+    <path fill="${STREET_TIMBER}" ${ink} d="M301 130h105v10H301z"/>
+    <path fill="${STREET_TIMBER}" ${ink} d="M308 140h6v16h-6zm86 0h6v16h-6z"/>
+    ${[16,47,281,305].map(tree).join('')}
+    <g transform="translate(79 0)"><rect y="74" width="132" height="53" fill="${wall}" ${ink}/>
+    <path fill="${STREET_SLATE}" ${ink} d="M-12 78L15 49h102l27 29z"/>${windowRow(12,88,2)}${windowRow(89,88,2)}
+    <path fill="${STREET_GLASS}" ${ink} d="M55 127V89h23v38"/>
+    <path d="M8 80h18" stroke="${STREET_CREAM}" stroke-width="3"/>
+    ${home?'<path fill="'+STREET_CREAM+'" '+ink+' d="M27 77V40L66 9l39 31v37"/><path fill="'+STREET_SLATE+'" '+ink+' d="M19 43L66 7l47 36-8 6L66 18 27 49z"/>'+windowRow(43,43,3):''}
+    ${cottage?'<path stroke="'+STREET_CREAM+'" stroke-width="5" d="M0 82h132M5 82v42m122-42v42"/>':''}</g>
+    ${hasAsset(5)?'<path fill="'+STREET_BRICK+'" '+ink+' d="M218 128V87l26-20 27 20v41"/><path fill="'+STREET_LAMP+'" '+ink+' d="M226 128V97h36v31"/>':''}
+    ${hasAsset(0)?'<g transform="translate(26 155)"><circle r="8" fill="'+STREET_SLATE+'" '+ink+'/><circle cx="32" r="8" fill="'+STREET_SLATE+'" '+ink+'/><path stroke="'+STREET_LAMP+'" stroke-width="6" fill="none" d="M0 0l7-13 9 12h10l6-22h-9"/><path d="M0 0l7-13 9 12h10l6-22h-9" fill="none" '+ink+'/></g>':''}
+    ${hasAsset(2)?'<path fill="#b94e39" '+ink+' d="M120 158v-17l26-5 14-17h39l18 17 25 6v16"/><path fill="'+STREET_GLASS+'" '+ink+' d="M155 136l9-13h33l13 13"/><circle cx="145" cy="157" r="11" fill="'+STREET_SLATE+'" '+ink+'/><circle cx="219" cy="157" r="11" fill="'+STREET_SLATE+'" '+ink+'/>':''}
     ${hasAsset(6)?boat(345,147,.85):''}
-    ${hasAsset(8)?'<path fill="white" d="M502 116l12-29h35l35 29"/>'+boat(462,134,1.65):''}
-    ${hasAsset(4)?'<path fill="#fff" d="M339 33l-14-16h10l19 12h55q26 5 0 10h-37l-32 20h-12l19-20h-15z"/>':''}
+    ${hasAsset(8)?'<path fill="'+STREET_WHITE+'" '+ink+' d="M502 116l12-29h35l35 29"/>'+boat(462,134,1.65):''}
+    ${hasAsset(4)?'<path fill="'+STREET_WHITE+'" '+ink+' d="M339 33l-14-16h10l19 12h55q26 5 0 10h-37l-32 20h-12l19-20h-15z"/>':''}
   </svg>`;
 }
 function wealthGoal(){
@@ -185,7 +193,7 @@ function lifeView(){
   return `<div class="life">
     <div class="split wrap"><h3>Lake Norman</h3><b>${ownedCount} / ${luxuries.length} collected</b></div>
     ${estateScene()}
-    <div class="split wrap"><b>Wallet · ${money(wallet)}</b><span>Wallet + purchases · ${money(worth)}</span></div>
+    <div class="split wrap lifeMeta"><b>Wallet · ${money(wallet)}</b><span>Wallet + purchases · ${money(worth)}</span></div>
     <p>Keep your wallet and all perks when you sell the empire. Purchases count at cost and cannot be resold.</p>
     ${target?`<div class="lifeGoal"><div class="label">Savings goal</div><h3>${target[0]} ${target[1]} · ${money(target[2])}</h3>
     <p>${target[3]}</p><div class=meter><i style="width:${min(100,wallet/target[2]*100)}%"></i></div>

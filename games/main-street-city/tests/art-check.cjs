@@ -177,6 +177,23 @@ check('6 palette: every scene hex is in the 32-colour list', bad.length === 0, b
 check('6 palette: distinct count <= 32', used.size <= 32, String(used.size) + ' colours: ' + [...used].join(','));
 check('6 palette: ink and lamplight both used', [...used].some(h => h.startsWith('#1e1a22')) && [...used].some(h => h.startsWith('#f2d080')));
 
+const streetUsed = new Set(used);
+const priorAssets = g('JSON.stringify(S.city.assets)');
+g('S.city.assets=[]');
+const estateStart = g('estateScene()');
+g('S.city.assets=[0,1,2,3,4,5,6,7,8]');
+const estateFull = g('estateScene()');
+g('S.city.assets=' + priorAssets);
+const estateUsed = new Set([...hexes(estateStart), ...hexes(estateFull)]);
+const estateBad = [...estateUsed].filter(h => !allowedHex(h));
+const combinedUsed = new Set([...streetUsed, ...estateUsed]);
+check('6 palette: every estate hex is in the 32-colour list', estateBad.length === 0, estateBad.join(','));
+check('6 palette: street + estate distinct count <= 32', combinedUsed.size <= 32, String(combinedUsed.size) + ' colours: ' + [...combinedUsed].join(','));
+check('6 palette: estate ink outline is present', /stroke="#1e1a22"/.test(estateStart) && /stroke="#1e1a22"/.test(estateFull));
+check('6 palette: estate lamplight is present', /#f2d080/.test(estateStart) && /#f2d080/.test(estateFull));
+console.log('ESTATE PALETTE ' + estateUsed.size + ' ' + [...estateUsed].join(','));
+console.log('COMBINED PALETTE ' + combinedUsed.size + ' ' + [...combinedUsed].join(','));
+
 let contrastOk = true, contrastDetail = [];
 for (let i = 0; i < 7; i++) {
   g('biz('+i+').owned=true; street('+i+')');
