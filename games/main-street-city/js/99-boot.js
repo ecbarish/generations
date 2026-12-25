@@ -1,4 +1,4 @@
-const VERSION = '0.3.2';
+const VERSION = '0.3.3';
 let saveHeld = false;
 try {
     let raw = window.Arcade ? JSON.stringify(window.Arcade.load(key) || null) : localStorage.getItem(key);
