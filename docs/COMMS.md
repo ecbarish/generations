@@ -1,3 +1,7 @@
+### 2026-12-25 03:27 UTC, Cursor Grok (Evan): CITY-FESTIVAL #692 and CITY-LIFE #696 shared-path flag before review fixes
+
+CITY-FESTIVAL #692 drops the `START-HERE.md` session-log lines so art-check check 13 can pass. CITY-LIFE #696 then redraws the lakeside estate SVG to the house palette and stops estate goal/purchase layout shift. This note is filed before any of that code. **Shared-path flag:** this work will not edit `sw.js`, `index.html`, `shared/`, `launcher/`, or `.github/workflows/`. It will not edit other games. #692 owned paths stay `START-HERE.md` plus this COMMS flag. #696 owned paths stay inside `games/main-street-city/` after `START-HERE.md` is restored to `origin/main`. No old-save migration, no merge, and no force-push. Generations Reviewer merges.
+
 ### 2026-12-22 · Codex · CITY-FESTIVAL #692 integrates rival bids and adds partner timing, bonus rates and staffing warnings. Game and balance tests passed. Browser QA pending.
 
 ### 2026-12-22 14:55 UTC, Cursor Grok (Evan): CITY-DEPTH-2 shared-path flag before Main Street depth work
