@@ -19,6 +19,7 @@ function cityLive(){
   if(panelName!=='city')return;
   $('cityCash').textContent=money(S.cash);
   $('cityFlow').textContent=money(idle())+'/s';
+  if(cityPage===5)lifeLive();
   if(cityPage===4){
     stocks.forEach((q,j)=>{$('quote'+j).textContent=money(sharePrice(j))});
     $('portfolio').textContent=money(portfolioValue());
@@ -126,9 +127,84 @@ function stockView(){
     <h3>Public offering</h3><p>${S.city.listed?'Public shareholders receive 15% of operating profits.':'Own three businesses to sell 15% of future operating profits for three minutes of base operating profit upfront. Rent and dividends stay yours.'}</p>
     ${S.city.listed?'':'<button class="dark" '+(owned()<3||!offering()?'disabled':'')+' onclick="listCompany()">Go public · '+money(offering())+'</button>'}`;
 }
+// The estate reflects owned items, including those kept after an exit.
+function estateScene(){
+  const home=hasAsset(3), cottage=hasAsset(1);
+  const ink=STREET_OUT;
+  const windowRow=(x,y,n)=>Array.from({length:n},(_,k)=>'<rect x="'+(x+18*k)+'" y="'+y+'" width="11" height="15" rx="1" fill="'+STREET_LAMP+'" '+ink+'/>').join('');
+  const boat=(x,y,k)=>'<g transform="translate('+x+' '+y+') scale('+k+')">'
+    +'<path fill="'+STREET_CREAM+'" '+ink+' d="M0 0h92L75 11H14z"/>'
+    +'<path fill="'+STREET_SKIN+'" '+ink+' d="M6 5h78L74 12H14z"/>'
+    +'<path fill="'+STREET_PAPER+'" '+ink+' d="M20 0l8-13h26L69 0"/>'
+    +'<path fill="'+STREET_GLASS+'" '+ink+' d="M28-3l3-7h21l10 7"/>'
+    +'<path d="M-6 16h78m-52 5h25" stroke="'+STREET_SKYLINE+'" stroke-width="2"/></g>';
+  const tree=x=>'<g><path d="M'+x+' 86V52" stroke="'+STREET_TIMBER+'" stroke-width="6" '+ink+'/>'
+    +'<path fill="'+STREET_LEAF+'" '+ink+' d="M'+x+' 22l-22 61h9l-13 24h52l-13-24h9z"/></g>';
+  const wall=home?STREET_PAPER:cottage?STREET_PAVE:STREET_SKYLINE;
+  return `<svg class="shore" viewBox="0 0 640 184" role="img" aria-label="Lakeside estate with ${S.city.assets.length} purchases">
+    <defs><linearGradient id="lakesky" x2="0" y2="1"><stop stop-color="${STREET_SKY}"/><stop offset="1" stop-color="${STREET_PAPER}"/></linearGradient></defs>
+    <rect width="640" height="120" fill="url(#lakesky)"/><circle cx="78" cy="40" r="28" fill="${STREET_LAMP}" ${ink}/>
+    <path fill="${STREET_SKYLINE}" d="M0 70L90 22l80 41 120-23 130 43 145-42 75 18v60H0"/>
+    ${hasAsset(7)?`<path fill="${STREET_SLATE}" ${ink} d="M539 99V41h25V17h45v82"/>${windowRow(570,24,2)}${windowRow(570,46,2)}${windowRow(570,68,2)}`:''}
+    <path fill="${STREET_LEAF}" d="M0 66Q156 32 315 82T640 69v41H0"/>
+    <path fill="#217e91" d="M0 98h640v86H0z"/><path stroke="${STREET_SKYLINE}" stroke-width="3" d="M360 115h43m81-8h55m-110 18h40m88 43h53m-303-3h77m104-19h43"/>
+    <path fill="${STREET_GRASS}" d="M0 94L268 78l104 44-90 62H0"/><path fill="${STREET_PAVE}" d="M0 143l270-13 45 54H0"/>
+    <path fill="${STREET_TIMBER}" ${ink} d="M301 130h105v10H301z"/>
+    <path fill="${STREET_TIMBER}" ${ink} d="M308 140h6v16h-6zm86 0h6v16h-6z"/>
+    ${[16,47,281,305].map(tree).join('')}
+    <g transform="translate(79 0)"><rect y="74" width="132" height="53" fill="${wall}" ${ink}/>
+    <path fill="${STREET_SLATE}" ${ink} d="M-12 78L15 49h102l27 29z"/>${windowRow(12,88,2)}${windowRow(89,88,2)}
+    <path fill="${STREET_GLASS}" ${ink} d="M55 127V89h23v38"/>
+    <path d="M8 80h18" stroke="${STREET_CREAM}" stroke-width="3"/>
+    ${home?'<path fill="'+STREET_CREAM+'" '+ink+' d="M27 77V40L66 9l39 31v37"/><path fill="'+STREET_SLATE+'" '+ink+' d="M19 43L66 7l47 36-8 6L66 18 27 49z"/>'+windowRow(43,43,3):''}
+    ${cottage?'<path stroke="'+STREET_CREAM+'" stroke-width="5" d="M0 82h132M5 82v42m122-42v42"/>':''}</g>
+    ${hasAsset(5)?'<path fill="'+STREET_BRICK+'" '+ink+' d="M218 128V87l26-20 27 20v41"/><path fill="'+STREET_LAMP+'" '+ink+' d="M226 128V97h36v31"/>':''}
+    ${hasAsset(0)?'<g transform="translate(26 155)"><circle r="8" fill="'+STREET_SLATE+'" '+ink+'/><circle cx="32" r="8" fill="'+STREET_SLATE+'" '+ink+'/><path stroke="'+STREET_LAMP+'" stroke-width="6" fill="none" d="M0 0l7-13 9 12h10l6-22h-9"/><path d="M0 0l7-13 9 12h10l6-22h-9" fill="none" '+ink+'/></g>':''}
+    ${hasAsset(2)?'<path fill="#b94e39" '+ink+' d="M120 158v-17l26-5 14-17h39l18 17 25 6v16"/><path fill="'+STREET_GLASS+'" '+ink+' d="M155 136l9-13h33l13 13"/><circle cx="145" cy="157" r="11" fill="'+STREET_SLATE+'" '+ink+'/><circle cx="219" cy="157" r="11" fill="'+STREET_SLATE+'" '+ink+'/>':''}
+    ${hasAsset(6)?boat(345,147,.85):''}
+    ${hasAsset(8)?'<path fill="'+STREET_WHITE+'" '+ink+' d="M502 116l12-29h35l35 29"/>'+boat(462,134,1.65):''}
+    ${hasAsset(4)?'<path fill="'+STREET_WHITE+'" '+ink+' d="M339 33l-14-16h10l19 12h55q26 5 0 10h-37l-32 20h-12l19-20h-15z"/>':''}
+  </svg>`;
+}
+function wealthGoal(){
+  return S.city.goal??luxuries.map((_,i)=>i).filter(i=>!hasAsset(i)).sort((a,b)=>luxuries[a][2]-luxuries[b][2])[0];
+}
+function pinGoal(j){
+  if(!Number.isInteger(j)||!luxuries[j]||hasAsset(j))return;
+  S.city.goal=j;save();cityView(5);
+}
+function lifeLive(){
+  const amount=Number($('draw').value), valid=Number.isFinite(amount)&&amount>0&&amount<=S.cash;
+  $('drawButton').disabled=!valid;
+  $('afterDraw').textContent=valid?'After transfer · Company '+money(S.cash-amount)+' · Wallet '+money(S.city.wallet+amount):amount>S.cash?'Company needs '+money(amount-S.cash)+' more.':'Enter a positive amount.';
+  const j=wealthGoal();
+  if(j==null)return;
+  const gap=max(0,luxuries[j][2]-S.city.wallet), left=max(0,gap-S.cash), pace=idle();
+  $('goalPlan').textContent=!gap?'Ready to purchase':!left?'Enough company cash to cover the gap':money(left)+' more in company cash'+(pace>0?' · ~'+sec(ceil(left/pace))+' at current idle rate':'');
+}
+function requestDraw(){
+  const amount=Number($('draw').value);
+  if(amount>0&&amount<=S.cash&&confirm('Move '+money(amount)+' into your personal wallet? This cannot be reversed. The company will have about '+money(S.cash-amount)+' left.'))drawCash(amount);
+}
 function lifeView(){
-  return `<h3>Personal balance · ${money(S.city.wallet)}</h3>
-  <p>Take a distribution from the company. Personal money cannot be returned to the company. Cash in your wallet and purchases survive selling the empire.</p>
-  <div class="row"><input aria-label="Amount to withdraw" id="draw" type="number" min="0" step="any" value="${min(300,floor(S.cash))}"><button class="primary" onclick="drawCash(Number($('draw').value))">Withdraw</button></div>
-  ${luxuries.map(([icon,name,cost,desc],j)=>row(icon,name,desc,hasAsset(j)?'<span class="pill">Owned</span>':'<button style="width:auto" '+(cost>S.city.wallet?'disabled':'')+' onclick="buyAsset('+j+')">'+money(cost)+'</button>')).join('')}`;
+  const wallet=S.city.wallet, goal=wealthGoal(), worth=wallet+sum(S.city.assets.map(i=>luxuries[i][2]));
+  const ownedCount=S.city.assets.length, target=luxuries[goal], gap=target?max(0,target[2]-wallet):0;
+  const purchase=j=>`<button class="primary" onclick="buyAsset(${j})">Buy · ${money(luxuries[j][2])}</button>`;
+  return `<div class="life">
+    <div class="split wrap"><h3>Lake Norman</h3><b>${ownedCount} / ${luxuries.length} collected</b></div>
+    ${estateScene()}
+    <div class="split wrap lifeMeta"><b>Wallet · ${money(wallet)}</b><span>Wallet + purchases · ${money(worth)}</span></div>
+    <p>Keep your wallet and all perks when you sell the empire. Purchases count at cost and cannot be resold.</p>
+    ${target?`<div class="lifeGoal"><div class="label">Savings goal</div><h3>${target[0]} ${target[1]} · ${money(target[2])}</h3>
+    <p>${target[3]}</p><div class=meter><i style="width:${min(100,wallet/target[2]*100)}%"></i></div>
+    <p id="goalPlan"></p>${gap?`<button onclick="$('draw').value=${gap};lifeLive()">Fill amount · ${money(gap)}</button>`:purchase(goal)}</div>`:'<div class=note>Estate complete · All nine perks are active.</div>'}
+    <h3>Pay yourself</h3><p>Transfers are one-way. Leave company cash for staff and expansion.</p>
+    <div class="lifeButtons"><input aria-label="Amount to withdraw" id="draw" type="number" min="0" step="any" oninput="lifeLive()" value="${min(gap||300,floor(S.cash))}"><button id="drawButton" class="primary" onclick="requestDraw()">Transfer</button></div>
+    <p id="afterDraw"></p>
+    <h3>Personal collection</h3><div class="lifeGrid">
+    ${luxuries.map((_,j)=>j).sort((a,b)=>luxuries[a][2]-luxuries[b][2]).map(j=>{
+      const [icon,name,cost,desc]=luxuries[j];
+      return `<article><b>${icon} ${name}</b><p>${desc}</p>
+      ${hasAsset(j)?'<b class="good">✓ Owned · '+money(cost)+'</b>':j===goal?'<b>Current goal · '+money(cost)+'</b>':wallet>=cost?purchase(j):`<button onclick="pinGoal(${j})">Set goal · ${money(cost)}</button>`}</article>`;
+    }).join('')}</div></div>`;
 }

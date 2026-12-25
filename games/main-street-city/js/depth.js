@@ -429,7 +429,8 @@ function exitEmpire(path) {
         city: {
             ...founder(),
             wallet,
-            assets
+            assets,
+            goal: S.city.goal
         }
     };
     if (nextLegacy === 'franchise') S.biz[0].marketing = 1;

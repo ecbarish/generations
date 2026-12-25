@@ -498,7 +498,7 @@ const benefits = [
     'Satellites → All profit +20%'
 ];
 const link = (i)=>biz(i).owned && biz(i).level > 0, cap = (i)=>30 * (biz(i).level + 1) * biz(i).locations, batch = (i, j)=>ceil(1.7 ** biz(i).gear[j] * (1 + biz(i).level)) + S.tech[3] + Number(hasAsset(0));
-const hcost = (i, j)=>ceil(D[i].hire[j] * 1.65 ** biz(i).staff[j] * (1 - .08 * S.tech[2])), gcost = (i, j)=>ceil(D[i].hire[j] * 2.5 * 2.25 ** biz(i).gear[j] * (1 - .08 * S.tech[2])), mcost = (i)=>ceil(D[i].price * 18 * 2.25 ** biz(i).marketing), ecost = (i)=>ceil(D[i].price * 110 * 4.2 ** biz(i).level), lcost = (i)=>ceil(D[i].price * 175 * 1.85 ** (biz(i).locations - 1)), bossCost = (i)=>D[i].price * 65;
+const hcost = (i, j)=>ceil(D[i].hire[j] * 1.65 ** biz(i).staff[j] * (1 - .08 * S.tech[2])), gcost = (i, j)=>ceil(D[i].hire[j] * 2.5 * 2.25 ** biz(i).gear[j] * (hasAsset(5) ? .85 : 1) * (1 - .08 * S.tech[2])), mcost = (i)=>ceil(D[i].price * 18 * 2.25 ** biz(i).marketing * (hasAsset(6) ? .8 : 1)), ecost = (i)=>ceil(D[i].price * 110 * 4.2 ** biz(i).level), lcost = (i)=>ceil(D[i].price * 175 * 1.85 ** (biz(i).locations - 1) * (hasAsset(7) ? .85 : 1)), bossCost = (i)=>ceil(D[i].price * 65 * (hasAsset(8) ? .75 : 1));
 const civic = [
     [
         'Market square',

@@ -249,3 +249,23 @@ nav#tabs button{padding:10px 2px;font-size:11px;min-width:0;white-space:normal}
 header h1{font-size:18px}
 #district>.row>button{font-size:12px;padding:8px 5px}
 }
+
+.life .shore{display:block;width:100%;border-radius:12px;margin:12px 0}
+.lifeMeta{min-height:44px;align-items:flex-start}
+.lifeGoal{padding:16px;border-radius:13px;background:#e1f1e6;border:1px solid #afcfbc}
+.lifeGoal h3{margin:6px 0}.lifeGoal .meter{background:#bdd5c6}
+.lifeButtons,.lifeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lifeButtons button{margin:0}.life button{min-height:44px}
+.lifeGrid article{display:flex;flex-direction:column;padding:14px;border:1px solid #d4dfd6;border-radius:12px;background:white}
+.lifeGrid article p{flex:1}.lifeGrid article button{margin:0}
+.lifeGrid article>b:last-child,.lifeGrid article>button{min-height:44px;height:44px;display:flex;align-items:center;margin:0;white-space:nowrap;overflow:hidden}
+#afterDraw{min-height:2.9em}
+@media(max-width:550px){
+.lifeGrid{grid-template-columns:1fr}
+.lifeMeta{min-height:46px}
+.lifeGoal{min-height:292px}
+.lifeGoal h3{min-height:2.6em}
+.lifeGoal p{min-height:3.1em}
+.lifeGoal #goalPlan{min-height:3.1em}
+#afterDraw{min-height:3.1em}
+}
