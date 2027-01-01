@@ -21,6 +21,7 @@
 <script src="../games/saltmarsh-shipping/model.js"></script>
 <script src="../games/saltmarsh-shipping/phase.js"></script>
 <script src="../tools/saltmarsh-pacing.cjs"></script>
+<script src="saltmarsh-save-roundtrip.cjs"></script>
 <script>
 'use strict';
 document.querySelector('#run').onclick = async function () {
@@ -2241,6 +2242,7 @@ document.querySelector('#run').onclick = async function () {
     check('minutes 20 to 120 keep at least three kinds of action in every 10 minutes' + windowReport, thin === '');
     await playToEnd('the fleet preset', '&state=fleet');
     await playToEnd('the lamps preset', '&state=lamps');
+    SaltmarshSaveRoundtrip.runChecks(M, check);
     wipe();
     check('other saves are untouched', Object.keys(localStorage).slice().sort().join('|') === storedKeys);
     sum.textContent = 'PASS — ' + n + ' checks';
