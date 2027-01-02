@@ -22,6 +22,7 @@
 <script src="../games/saltmarsh-shipping/phase.js"></script>
 <script src="../tools/saltmarsh-pacing.cjs"></script>
 <script src="saltmarsh-save-roundtrip.cjs"></script>
+<script src="saltmarsh-away-return.cjs"></script>
 <script>
 'use strict';
 document.querySelector('#run').onclick = async function () {
@@ -2243,6 +2244,7 @@ document.querySelector('#run').onclick = async function () {
     await playToEnd('the fleet preset', '&state=fleet');
     await playToEnd('the lamps preset', '&state=lamps');
     SaltmarshSaveRoundtrip.runChecks(M, check);
+    SaltmarshAwayReturn.runChecks(M, check);
     wipe();
     check('other saves are untouched', Object.keys(localStorage).slice().sort().join('|') === storedKeys);
     sum.textContent = 'PASS — ' + n + ' checks';
